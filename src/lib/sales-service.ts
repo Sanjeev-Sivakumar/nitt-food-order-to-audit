@@ -29,7 +29,7 @@ export class SalesService {
     const orderNumber = `ORD-${String(orderCount + 1).padStart(4, '0')}`;
 
     let totalTaxable = toDecimal(0);
-    const orderItemsData = [];
+    const orderItemsData: any[] = [];
 
     for (const it of input.items) {
       const item = await prisma.item.findUnique({ where: { id: it.itemId } });
@@ -78,7 +78,7 @@ export class SalesService {
 
     if (!order) throw new Error(`Order ${orderId} not found`);
 
-    const checks = [];
+    const checks: any[] = [];
     let hasShortage = false;
 
     for (const orderItem of order.items) {
@@ -129,7 +129,7 @@ export class SalesService {
     let totalSgst = toDecimal(0);
     let totalIgst = toDecimal(0);
 
-    const invoiceItemsData = [];
+    const invoiceItemsData: any[] = [];
 
     for (const item of order.items) {
       const gst = calculateGST(
