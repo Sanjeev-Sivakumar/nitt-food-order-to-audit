@@ -1,0 +1,241 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  role      String   // SALESMAN, ADMIN, PRODUCTION, AUDITOR, OWNER
+  createdAt DateTime @default(now())
+
+  orders          Order[]         @relation("SalesmanOrders")
+  productionRuns  ProductionRun[] @relation("SupervisorRuns")
+  auditLogs       AuditLog[]
+}
+
+model Item {
+  id              String   @id @default(cuid())
+  code            String   @unique
+  name            String
+  type            String   // RAW, PACKAGING, FINISHED
+  unit            String   // KG, LITRE, PIECE, PACKET, CARTON
+  hsnCode         String
+  gstRatePct      Float    @default(5.0)
+  sellingPrice    Float    @default(0.0) // Selling price per unit
+  costPrice       Float    @default(0.0) // Cost price per unit (FIFO/Weighted)
+  currentStock    Float    @default(0.0) // Reconciled from ledger
+  reorderLevel    Float    @default(0.0) // Low-stock threshold
+  createdAt       DateTime @default(now())
+
+  bomFinished     BillOfMaterials[] @relation("FinishedItemBOM")
+  bomItems        BOMItem[]         @relation("RawItemBOM")
+  stockLedgers    StockLedger[]
+  orderItems      OrderItem[]
+  invoiceItems    InvoiceItem[]
+  productionRuns  ProductionRun[]   @relation("ProducedItem")
+  actualConsumptions ProductionRunActual[]
+}
+
+model BillOfMaterials {
+  id              String   @id @default(cuid())
+  code            String   @unique
+  name            String
+  finishedItemId  String
+  batchOutputQty  Float    // e.g. 200 packets
+  tolerancePct    Float    @default(3.0) // 3% variance threshold
+  createdAt       DateTime @default(now())
+
+  finishedItem    Item     @relation("FinishedItemBOM", fields: [finishedItemId], references: [id])
+  items           BOMItem[]
+  productionRuns  ProductionRun[]
+}
+
+model BOMItem {
+  id          String   @id @default(cuid())
+  bomId       String
+  rawItemId   String
+  standardQty Float    // Standard required for 1 batch
+  unit        String
+
+  bom         BillOfMaterials @relation(fields: [bomId], references: [id], onDelete: Cascade)
+  rawItem     Item            @relation("RawItemBOM", fields: [rawItemId], references: [id])
+}
+
+model StockLedger {
+  id              String   @id @default(cuid())
+  timestamp       DateTime @default(now())
+  itemId          String
+  batchNumber     String?  // FEFO batch tracking
+  expiryDate      DateTime? // FEFO expiry tracking
+  quantity        Float    // Positive for additions, negative for deductions
+  unit            String
+  unitCost        Float    @default(0.0)
+  totalCost       Float    @default(0.0)
+  balanceAfter    Float    // Balance after this transaction
+  movementType    String   // OPENING_BALANCE, PURCHASE, PRODUCTION_ISSUE, PRODUCTION_OUTPUT, DISPATCH, DAMAGE, ADJUSTMENT
+  referenceType   String   // PO, PROD_RUN, INVOICE, ADJUSTMENT
+  referenceId     String?
+  notes           String?
+  createdBy       String?
+
+  item            Item     @relation(fields: [itemId], references: [id])
+}
+
+model ProductionRun {
+  id                  String   @id @default(cuid())
+  runNumber           String   @unique
+  bomId               String
+  finishedItemId      String
+  batchNumber         String?  // Batch generated e.g. BATCH-2026-001
+  expiryDate          DateTime? // 90 days from production
+  plannedOutputQty    Float
+  actualOutputQty     Float
+  damagedPouchesQty   Float    @default(0.0)
+  cartonsUsedQty      Float    @default(0.0)
+  yieldVariancePct    Float    // e.g. -6.0%
+  isYieldFlagged      Boolean  @default(false)
+  labourCost          Float    @default(0.0)
+  powerGasCost        Float    @default(0.0)
+  materialCost        Float    @default(0.0)
+  totalRunCost        Float    @default(0.0)
+  costPerPacket       Float    @default(0.0)
+  status              String   @default("COMPLETED") // DRAFT, COMPLETED
+  supervisorId        String?
+  createdAt           DateTime @default(now())
+
+  bom                 BillOfMaterials @relation(fields: [bomId], references: [id])
+  finishedItem        Item            @relation("ProducedItem", fields: [finishedItemId], references: [id])
+  supervisor          User?           @relation("SupervisorRuns", fields: [supervisorId], references: [id])
+  actualItems         ProductionRunActual[]
+}
+
+model ProductionRunActual {
+  id                    String   @id @default(cuid())
+  productionRunId       String
+  rawItemId             String
+  standardQty           Float
+  actualQty             Float
+  variancePct           Float
+  isConsumptionFlagged  Boolean  @default(false)
+  unit                  String
+
+  productionRun         ProductionRun @relation(fields: [productionRunId], references: [id], onDelete: Cascade)
+  rawItem               Item          @relation(fields: [rawItemId], references: [id])
+}
+
+model Customer {
+  id              String   @id @default(cuid())
+  code            String   @unique
+  name            String
+  type            String   // RETAILER, DISTRIBUTOR
+  stateCode       String   // 33 for TN, 29 for KA
+  stateName       String   // Tamil Nadu, Karnataka
+  gstin           String?
+  address         String?
+  phone           String?
+  createdAt       DateTime @default(now())
+
+  orders          Order[]
+  invoices        Invoice[]
+  payments        Payment[]
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  orderNumber     String      @unique
+  customerId      String
+  salesmanId      String?
+  status          String      @default("SUBMITTED") // SUBMITTED, APPROVED, REJECTED, INVOICED, DISPATCHED
+  notes           String?
+  createdAt       DateTime    @default(now())
+
+  customer        Customer    @relation(fields: [customerId], references: [id])
+  salesman        User?       @relation("SalesmanOrders", fields: [salesmanId], references: [id])
+  items           OrderItem[]
+  invoice         Invoice?
+}
+
+model OrderItem {
+  id          String   @id @default(cuid())
+  orderId     String
+  itemId      String
+  quantity    Float
+  unitPrice   Float
+  taxableAmount Float
+
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  item        Item     @relation(fields: [itemId], references: [id])
+}
+
+model Invoice {
+  id              String        @id @default(cuid())
+  invoiceNumber   String        @unique
+  orderId         String?       @unique
+  customerId      String
+  placeOfSupply   String        // e.g. "33-Tamil Nadu" or "29-Karnataka"
+  invoiceDate     DateTime      @default(now())
+  taxableValue    Float
+  cgstAmount      Float         @default(0.0)
+  sgstAmount      Float         @default(0.0)
+  igstAmount      Float         @default(0.0)
+  totalAmount     Float
+  status          String        @default("ISSUED") // ISSUED, PAID, PARTIALLY_PAID, CANCELLED
+  createdAt       DateTime      @default(now())
+
+  order           Order?        @relation(fields: [orderId], references: [id])
+  customer        Customer      @relation(fields: [customerId], references: [id])
+  items           InvoiceItem[]
+  payments        Payment[]
+}
+
+model InvoiceItem {
+  id            String   @id @default(cuid())
+  invoiceId     String
+  itemId        String
+  quantity      Float
+  unitPrice     Float
+  hsnCode       String
+  gstRatePct    Float
+  taxableValue  Float
+  cgstAmount    Float    @default(0.0)
+  sgstAmount    Float    @default(0.0)
+  igstAmount    Float    @default(0.0)
+  totalAmount   Float
+
+  invoice       Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  item          Item     @relation(fields: [itemId], references: [id])
+}
+
+model Payment {
+  id            String   @id @default(cuid())
+  paymentNumber String   @unique
+  customerId    String
+  invoiceId     String?
+  amount        Float
+  paymentDate   DateTime @default(now())
+  paymentMode   String   // CASH, CHEQUE, UPI, NEFT
+  referenceNo   String?
+  notes         String?
+  createdAt     DateTime @default(now())
+
+  customer      Customer @relation(fields: [customerId], references: [id])
+  invoice       Invoice? @relation(fields: [invoiceId], references: [id])
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  timestamp   DateTime @default(now())
+  userId      String?
+  action      String   // CREATE_INVOICE, APPROVE_ORDER, CANCEL_INVOICE, RECORD_RUN, DISPATCH
+  entityType  String
+  entityId    String
+  details     String?
+
+  user        User?    @relation(fields: [userId], references: [id])
+}
