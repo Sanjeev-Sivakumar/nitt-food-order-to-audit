@@ -3,15 +3,25 @@ import prisma from '@/lib/prisma';
 
 export const dynamic = 'force-dynamic';
 
+interface MetricItem {
+  id?: string;
+  metricKey: string;
+  value: number;
+  unit?: string | null;
+  trendPct?: number | null;
+  metadata?: string | null;
+  updatedAt?: Date;
+}
+
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const selectedRoute = searchParams.get('route') || 'all';
     const selectedChannel = searchParams.get('channel') || 'all';
 
-    // 1. Fetch all Analytics Metrics stored in MySQL
-    const metrics = await prisma.analyticsMetric.findMany();
-    const metricsMap = new Map(metrics.map((m) => [m.metricKey, m]));
+    // 1. Fetch all Analytics Metrics stored in MySQL with safe explicit typing
+    const metrics: MetricItem[] = await (prisma as any).analyticsMetric.findMany();
+    const metricsMap = new Map<string, MetricItem>(metrics.map((m: MetricItem) => [m.metricKey, m]));
 
     // 2. Fetch live aggregations directly from MySQL core tables
     const [

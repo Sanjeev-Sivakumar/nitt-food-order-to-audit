@@ -1,6 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 
+export const dynamic = 'force-dynamic';
+
+interface MLRecordItem {
+  id?: string;
+  modelType: string;
+  periodLabel: string;
+  primaryVal: number;
+  secondaryVal?: number | null;
+  category?: string | null;
+  isAnomaly?: boolean;
+  metadata?: string | null;
+}
+
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
@@ -18,8 +31,8 @@ export async function GET(req: NextRequest) {
     const simSellingPrice = parseFloat(searchParams.get('sellingPrice') || '50');
 
     // Fetch ML records directly from MySQL
-    const [mlRecords, customers, items] = await Promise.all([
-      prisma.mLHistoricalRecord.findMany(),
+    const [mlRecords, customers, items]: [MLRecordItem[], any[], any[]] = await Promise.all([
+      (prisma as any).mLHistoricalRecord.findMany(),
       prisma.customer.findMany({ include: { invoices: true, payments: true } }),
       prisma.item.findMany(),
     ]);
