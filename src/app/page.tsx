@@ -161,9 +161,9 @@ export default function Home() {
 
   return (
     <div className="relative min-h-screen bg-[#faf8f5] text-black font-normal antialiased">
-      {/* Background image.jpg with low opacity */}
+      {/* Background image.jpg with visible opacity */}
       <div
-        className="fixed inset-0 z-0 pointer-events-none bg-cover bg-center bg-no-repeat opacity-[0.06] grayscale"
+        className="fixed inset-0 z-0 pointer-events-none bg-cover bg-center bg-no-repeat opacity-20"
         style={{ backgroundImage: `url('/image.jpg')` }}
       />
 

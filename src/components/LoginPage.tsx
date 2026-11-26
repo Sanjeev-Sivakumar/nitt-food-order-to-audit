@@ -140,15 +140,17 @@ export default function LoginPage({ onLoginSuccess }: LoginPageProps) {
   };
 
   return (
-    <div className="relative min-h-screen w-full flex items-center justify-center p-6 bg-[#faf8f5] text-black overflow-hidden font-normal">
-      {/* Background image.jpg with low opacity */}
+    <div className="relative min-h-screen w-full flex items-center justify-center p-6 bg-[#f4efe6] text-black overflow-hidden font-normal">
+      {/* Visible background image.jpg with increased opacity */}
       <div
-        className="absolute inset-0 z-0 pointer-events-none bg-cover bg-center bg-no-repeat opacity-[0.07] grayscale"
+        className="absolute inset-0 z-0 pointer-events-none bg-cover bg-center bg-no-repeat opacity-35"
         style={{ backgroundImage: `url('/image.jpg')` }}
       />
+      {/* Subtle overlay gradient to keep warm tone */}
+      <div className="absolute inset-0 z-0 pointer-events-none bg-amber-50/20 mix-blend-multiply" />
 
       {/* Main Container Card */}
-      <div className="relative z-10 w-full max-w-4xl rounded-3xl border border-[#dedad2] bg-[#ffffff] shadow-2xl p-8 sm:p-10">
+      <div className="relative z-10 w-full max-w-4xl rounded-3xl border border-[#dedad2] bg-white/95 backdrop-blur-md shadow-2xl p-8 sm:p-10">
         {/* Top Header */}
         <div className="text-center max-w-xl mx-auto pb-6 border-b border-[#ece8df]">
           <div className="inline-flex items-center space-x-2 rounded-full border border-slate-300 bg-slate-100 px-3.5 py-1 text-xs font-medium text-slate-800">
