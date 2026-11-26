@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { ShieldAlert, Lock, ArrowLeft } from 'lucide-react';
+import { Lock } from 'lucide-react';
 import Sidebar from '@/components/Sidebar';
 import TopHeader from '@/components/TopHeader';
 import OverviewDashboard from '@/components/OverviewDashboard';
@@ -25,7 +25,7 @@ export default function Home() {
   const [orders, setOrders] = useState<any[]>([]);
   const [invoices, setInvoices] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
-  const [isResetting, setIsResetting] = useState<boolean>(false);
+  const [isProcessing, setIsProcessing] = useState<boolean>(false);
 
   const loadData = async () => {
     try {
@@ -49,7 +49,6 @@ export default function Home() {
     loadData();
   }, []);
 
-  // When role changes, if current tab is not allowed, redirect to default allowed tab
   const handleRoleChange = (newRole: UserRole) => {
     setActiveRole(newRole);
     if (newRole === 'SALESMAN') {
@@ -66,25 +65,44 @@ export default function Home() {
   };
 
   const handleResetBenchmark = async () => {
-    if (!confirm('Reset MySQL database to Section 5 benchmark opening master data?')) return;
-    setIsResetting(true);
+    if (!confirm('Reset MySQL database to Section 5 opening master data?')) return;
+    setIsProcessing(true);
     try {
       const res = await fetch('/api/benchmark/reset', { method: 'POST' });
       const data = await res.json();
       if (data.success) {
-        alert('MySQL database and stock ledger successfully reset to Section 5 benchmark.');
-        loadData();
+        alert('MySQL database and stock ledger reset to clean opening state.');
+        await loadData();
       } else {
         alert('Reset failed: ' + data.error);
       }
     } catch (e: any) {
       alert(e.message);
     } finally {
-      setIsResetting(false);
+      setIsProcessing(false);
     }
   };
 
-  // Check RBAC permissions for current tab
+  const handleRunBenchmarkScenario = async () => {
+    setIsProcessing(true);
+    try {
+      const res = await fetch('/api/benchmark/run-full', { method: 'POST' });
+      const data = await res.json();
+      if (data.success) {
+        alert(
+          'Benchmark scenario executed. Purchases, production runs, invoices, payments, and stock movements have been populated with live data.'
+        );
+        await loadData();
+      } else {
+        alert('Execution failed: ' + data.error);
+      }
+    } catch (e: any) {
+      alert(e.message);
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
   const isTabAllowed = () => {
     if (activeRole === 'OWNER') return true;
     if (currentTab === 'overview') return checkPermission(activeRole, 'canViewExecutiveCockpit');
@@ -98,22 +116,23 @@ export default function Home() {
 
   const tabTitles: Record<string, string> = {
     overview: 'Executive Overview',
-    salesman: 'Field Sales Mobile Order Entry',
+    salesman: 'Field Sales Order Entry Sheet',
     production: 'Production Floor & Recipe BOM Logger',
-    admin: 'Factory Admin, Invoicing & Dispatch Desk',
+    admin: 'Factory Admin, Purchases & Billing Desk',
     auditor: 'Auditor & Tax Compliance Workspace',
-    ml: 'Machine Learning & Predictive Analytics',
+    ml: 'AI & Machine Learning Predictive Cockpit',
   };
 
   return (
-    <div className="min-h-screen bg-[#0b0d10] text-slate-100 antialiased selection:bg-indigo-500 selection:text-white">
+    <div className="min-h-screen bg-[#0b0d10] text-slate-100 antialiased">
       {/* Left Vertical Icon Sidebar */}
       <Sidebar
         currentTab={currentTab}
         onSelectTab={setCurrentTab}
         activeRole={activeRole}
         onResetBenchmark={handleResetBenchmark}
-        isResetting={isResetting}
+        onRunBenchmark={handleRunBenchmarkScenario}
+        isResetting={isProcessing}
       />
 
       {/* Main Content Area */}
@@ -123,29 +142,31 @@ export default function Home() {
           activeRole={activeRole}
           onChangeRole={handleRoleChange}
           title={tabTitles[currentTab] || 'Dashboard'}
+          onRunBenchmark={handleRunBenchmarkScenario}
+          onResetBenchmark={handleResetBenchmark}
+          isProcessing={isProcessing}
         />
 
         {/* Page Content */}
         <main className="flex-1 p-8">
           {loading ? (
-            <div className="flex h-96 items-center justify-center text-sm font-semibold text-slate-400">
+            <div className="flex h-96 items-center justify-center text-xs font-semibold text-slate-400">
               Connecting to MySQL 8.0 & loading factory data...
             </div>
           ) : !isTabAllowed() ? (
-            // Strict RBAC Access Denied Barrier
-            <div className="mx-auto mt-16 max-w-lg rounded-3xl border border-rose-500/30 bg-[#13161b] p-8 text-center shadow-2xl">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-500/10 text-rose-400 border border-rose-500/20">
-                <Lock className="h-8 w-8 text-rose-500" />
+            <div className="mx-auto mt-16 max-w-lg rounded-3xl border border-rose-500/30 bg-[#12151b] p-8 text-center shadow-2xl">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-500/10 text-rose-400 border border-rose-500/20">
+                <Lock className="h-6 w-6 text-rose-500" />
               </div>
-              <h2 className="mt-4 text-xl font-black text-white">Access Restricted (RBAC Enforcement)</h2>
+              <h2 className="mt-4 text-lg font-bold text-white">Access Restricted (RBAC Policy)</h2>
               <p className="mt-2 text-xs text-slate-400">
-                Your current role <strong className="text-white">'{activeRole}'</strong> does not have permission
-                to access this workspace. Role-Based Access Control is strictly enforced in this system.
+                Your role <strong className="text-white">'{activeRole}'</strong> is not permitted to access this
+                workspace. Role-Based Access Control is strictly enforced in this system.
               </p>
-              <div className="mt-6 flex justify-center space-x-3">
+              <div className="mt-6 flex justify-center">
                 <button
                   onClick={() => handleRoleChange('OWNER')}
-                  className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-lg shadow-indigo-600/30 hover:bg-indigo-500"
+                  className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow hover:bg-indigo-500"
                 >
                   Switch to Owner (Full Access)
                 </button>

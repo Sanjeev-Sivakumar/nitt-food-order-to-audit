@@ -38,7 +38,7 @@ export async function seedBenchmarkMasterData() {
     data: { name: 'Factory Owner', email: 'owner@factory.com', role: 'OWNER' },
   });
 
-  console.log('--- Seeding Customers ---');
+  console.log('--- Seeding Rich Customer Base ---');
   const retailerA = await prisma.customer.create({
     data: {
       code: 'CUST-RET-A',
@@ -65,8 +65,46 @@ export async function seedBenchmarkMasterData() {
     },
   });
 
+  const customerC = await prisma.customer.create({
+    data: {
+      code: 'CUST-RET-C',
+      name: 'Murugan Sweets & Snacks (Madurai, TN)',
+      type: 'RETAILER',
+      stateCode: '33',
+      stateName: 'Tamil Nadu',
+      gstin: '33CCCCM9876C1Z8',
+      address: '12 West Masi Street, Madurai',
+      phone: '+91 94432 11223',
+    },
+  });
+
+  const customerD = await prisma.customer.create({
+    data: {
+      code: 'CUST-RET-D',
+      name: 'Krishna Departmental Store (Trichy, TN)',
+      type: 'RETAILER',
+      stateCode: '33',
+      stateName: 'Tamil Nadu',
+      gstin: '33DDDD9988D1Z4',
+      address: 'Main Bazaar, Thillai Nagar, Tiruchirappalli',
+      phone: '+91 94431 55667',
+    },
+  });
+
+  const customerE = await prisma.customer.create({
+    data: {
+      code: 'CUST-DIST-E',
+      name: 'Annapoorna Distributors (Coimbatore, TN)',
+      type: 'DISTRIBUTOR',
+      stateCode: '33',
+      stateName: 'Tamil Nadu',
+      gstin: '33EEEEE4433E1Z1',
+      address: 'Industrial Estate, Gandhipuram, Coimbatore',
+      phone: '+91 98941 77889',
+    },
+  });
+
   console.log('--- Seeding Raw, Packaging & Finished Goods Masters ---');
-  // Raw materials
   const flour = await prisma.item.create({
     data: {
       code: 'RAW-FLOUR-RICE',
@@ -75,7 +113,7 @@ export async function seedBenchmarkMasterData() {
       unit: 'KG',
       hsnCode: '1102',
       costPrice: 42.0, // Opening rate ₹42
-      reorderLevel: 50.0, // Low stock threshold
+      reorderLevel: 50.0,
     },
   });
 
@@ -86,7 +124,7 @@ export async function seedBenchmarkMasterData() {
       type: 'RAW',
       unit: 'LITRE',
       hsnCode: '1507',
-      costPrice: 140.0, // Rate ₹140
+      costPrice: 140.0,
       reorderLevel: 15.0,
     },
   });
@@ -98,12 +136,11 @@ export async function seedBenchmarkMasterData() {
       type: 'RAW',
       unit: 'KG',
       hsnCode: '0910',
-      costPrice: 200.0, // Rate ₹200
+      costPrice: 200.0,
       reorderLevel: 2.0,
     },
   });
 
-  // Packaging materials
   const pouch = await prisma.item.create({
     data: {
       code: 'PKG-POUCH-200G',
@@ -111,7 +148,7 @@ export async function seedBenchmarkMasterData() {
       type: 'PACKAGING',
       unit: 'PIECE',
       hsnCode: '3923',
-      costPrice: 2.5, // Rate ₹2.50
+      costPrice: 2.5,
       reorderLevel: 200.0,
     },
   });
@@ -123,12 +160,12 @@ export async function seedBenchmarkMasterData() {
       type: 'PACKAGING',
       unit: 'PIECE',
       hsnCode: '4819',
-      costPrice: 15.0, // Rate ₹15
+      costPrice: 15.0,
       reorderLevel: 15.0,
     },
   });
 
-  // Finished Goods
+  // Finished Goods (Murukku 200 g)
   const murukku = await prisma.item.create({
     data: {
       code: 'FG-MURUKKU-200G',
@@ -137,13 +174,13 @@ export async function seedBenchmarkMasterData() {
       unit: 'PACKET',
       hsnCode: '1905',
       gstRatePct: 5.0,
-      sellingPrice: 50.0, // Selling price ₹50
-      costPrice: 30.9,
+      sellingPrice: 50.0,
+      costPrice: 31.54,
       reorderLevel: 100.0,
     },
   });
 
-  console.log('--- Seeding Bill of Materials (BOM) for Murukku 200g ---');
+  console.log('--- Seeding BOM for Murukku 200g ---');
   const bom = await prisma.billOfMaterials.create({
     data: {
       code: 'BOM-MURUKKU-200G',
@@ -162,7 +199,6 @@ export async function seedBenchmarkMasterData() {
   });
 
   console.log('--- Recording Opening Balances in Stock Ledger ---');
-  // Opening stock: flour 100 kg, oil 30 L, spice mix 5 kg, pouches 500, cartons 30, finished Murukku 50 pkts
   await LedgerService.recordMovement({
     itemId: flour.id,
     quantity: 100.0,
@@ -222,13 +258,12 @@ export async function seedBenchmarkMasterData() {
   console.log('--- Master Data Seeded Successfully! ---');
   return {
     users: { salesmanA, salesmanB, admin, supervisor, auditor, owner },
-    customers: { retailerA, distributorB },
+    customers: { retailerA, distributorB, customerC, customerD, customerE },
     items: { flour, oil, spice, pouch, carton, murukku },
     bom,
   };
 }
 
-// Execute if run directly
 if (require.main === module) {
   seedBenchmarkMasterData()
     .then(() => process.exit(0))

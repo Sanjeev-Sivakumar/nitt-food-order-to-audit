@@ -7,6 +7,7 @@ import {
   Factory,
   Receipt,
   FileSpreadsheet,
+  BrainCircuit,
   RotateCcw,
   Lock,
 } from 'lucide-react';
@@ -17,6 +18,7 @@ interface SidebarProps {
   onSelectTab: (tab: string) => void;
   activeRole: UserRole;
   onResetBenchmark: () => void;
+  onRunBenchmark: () => void;
   isResetting: boolean;
 }
 
@@ -25,6 +27,7 @@ export default function Sidebar({
   onSelectTab,
   activeRole,
   onResetBenchmark,
+  onRunBenchmark,
   isResetting,
 }: SidebarProps) {
   const navItems = [
@@ -57,6 +60,12 @@ export default function Sidebar({
       label: 'Auditor Reports & Tally',
       icon: FileSpreadsheet,
       allowed: checkPermission(activeRole, 'canAccessAuditorReports'),
+    },
+    {
+      id: 'ml',
+      label: 'AI & ML Predictions',
+      icon: BrainCircuit,
+      allowed: checkPermission(activeRole, 'canAccessMLPredictions') || activeRole === 'OWNER',
     },
   ];
 
