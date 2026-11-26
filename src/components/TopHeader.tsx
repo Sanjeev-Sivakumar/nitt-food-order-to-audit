@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Database, Play, LogOut, User as UserIcon } from 'lucide-react';
+import { Play, LogOut, User as UserIcon } from 'lucide-react';
 import { UserRole } from '@/lib/rbac';
 
 interface TopHeaderProps {
@@ -55,12 +55,6 @@ export default function TopHeader({
           <Play className="h-3.5 w-3.5 fill-current" />
           <span>{isProcessing ? 'Processing Scenario...' : 'Run Benchmark Scenario (Live Data)'}</span>
         </button>
-
-        {/* Database Connected Status Badge */}
-        <div className="hidden xl:flex items-center space-x-2 rounded-full border border-emerald-300 bg-emerald-50 px-3.5 py-1 text-xs font-medium text-emerald-900">
-          <Database className="h-3.5 w-3.5 text-emerald-700" />
-          <span>MySQL 8.0: Connected (nitt_food_db)</span>
-        </div>
 
         {/* Role Badge / Switcher */}
         <div>
