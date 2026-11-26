@@ -80,6 +80,32 @@ export default function LoginPage({ onLoginSuccess }: LoginPageProps) {
     setErrorMsg('');
   };
 
+  const handleDirectLogin = async (preset: (typeof rolePresets)[0]) => {
+    setEmail(preset.email);
+    setPassword(preset.password);
+    setErrorMsg('');
+    setIsLoading(true);
+
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: preset.email, password: preset.password }),
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Sign in failed');
+      }
+
+      onLoginSuccess(data.user);
+    } catch (err: any) {
+      setErrorMsg(err.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
@@ -215,6 +241,36 @@ export default function LoginPage({ onLoginSuccess }: LoginPageProps) {
           </div>
         )}
 
+        {/* Reviewer 1-Click Instant Login Bar (For Evaluators & Reviewers) */}
+        <div className="mt-6 rounded-2xl border border-[#dedad2] bg-[#fbf9f5] p-4 text-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#dedad2] pb-2.5">
+            <div>
+              <span className="font-semibold text-black text-sm">Reviewer 1-Click Instant Login:</span>
+              <p className="text-slate-600 font-normal mt-0.5">
+                No credentials needed to type. Press any role button below to log in immediately as that user:
+              </p>
+            </div>
+            <span className="rounded-full bg-white border border-[#dedad2] px-3 py-1 text-[11px] font-medium text-slate-800 self-start sm:self-auto shadow-sm">
+              Reviewer Instant Access
+            </span>
+          </div>
+
+          <div className="mt-3 grid grid-cols-2 sm:grid-cols-5 gap-2">
+            {rolePresets.map((preset) => (
+              <button
+                key={preset.role}
+                type="button"
+                disabled={isLoading}
+                onClick={() => handleDirectLogin(preset)}
+                className="flex flex-col items-center justify-center rounded-xl border border-[#dedad2] bg-white p-2.5 hover:border-black hover:bg-black hover:text-white transition group disabled:opacity-50 text-center shadow-sm"
+              >
+                <span className="font-semibold text-xs group-hover:text-white text-black">{preset.title}</span>
+                <span className="text-[10px] text-slate-500 group-hover:text-slate-300 font-mono mt-0.5">{preset.role}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
         {/* MODE 1: SIGN IN FORM */}
         {mode === 'signin' && (
           <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12">
@@ -287,9 +343,20 @@ export default function LoginPage({ onLoginSuccess }: LoginPageProps) {
                     </span>
                   </div>
                   <p className="mt-1 text-[11px] text-slate-700 font-normal">{preset.desc}</p>
-                  <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-800 font-mono">
-                    <span>{preset.email}</span>
-                    <span className="font-semibold text-black">Pass: {preset.password}</span>
+                  <div className="mt-2.5 flex items-center justify-between pt-2 border-t border-[#dedad2]">
+                    <div className="text-[11px] text-slate-800 font-mono">
+                      <span>{preset.email}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDirectLogin(preset);
+                      }}
+                      className="rounded-lg bg-black px-2.5 py-1 text-[11px] font-medium text-white hover:bg-slate-800 transition"
+                    >
+                      Instant Login →
+                    </button>
                   </div>
                 </div>
               ))}
