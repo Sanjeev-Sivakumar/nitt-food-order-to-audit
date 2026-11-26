@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
-import { CheckCircle, AlertOctagon, FileText, Truck, CreditCard, Eye, DollarSign } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { CheckCircle, AlertOctagon, FileText, Truck, CreditCard, Eye, ShieldCheck, BrainCircuit } from 'lucide-react';
 import InvoiceModal from './InvoiceModal';
 
 interface AdminViewProps {
@@ -21,6 +21,7 @@ export default function AdminView({
 }: AdminViewProps) {
   const [selectedInvoice, setSelectedInvoice] = useState<any>(null);
   const [stockCheckMap, setStockCheckMap] = useState<{ [key: string]: any }>({});
+  const [creditRiskMap, setCreditRiskMap] = useState<{ [key: string]: any }>({});
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
 
   // Payment recording state
@@ -28,7 +29,21 @@ export default function AdminView({
   const [paymentCustomerId, setPaymentCustomerId] = useState<string>(customers[0]?.id || '');
   const [paymentAmount, setPaymentAmount] = useState<number>(4000);
   const [paymentInvoiceId, setPaymentInvoiceId] = useState<string>('');
-  const [customerBalances, setCustomerBalances] = useState<{ [key: string]: any }>({});
+
+  useEffect(() => {
+    fetch('/api/ml/predict?type=credit')
+      .then((res) => res.json())
+      .then((data) => {
+        const map: any = {};
+        if (Array.isArray(data)) {
+          data.forEach((c: any) => {
+            map[c.customerId] = c;
+          });
+        }
+        setCreditRiskMap(map);
+      })
+      .catch(console.error);
+  }, []);
 
   const handleCheckStock = async (orderId: string) => {
     try {
@@ -60,7 +75,7 @@ export default function AdminView({
     try {
       const res = await fetch(`/api/invoices/${invoiceId}/dispatch`, { method: 'POST' });
       if (!res.ok) throw new Error('Dispatch failed');
-      alert('Dispatch recorded! Finished goods inventory decremented in stock ledger.');
+      alert('Dispatch recorded. Finished goods inventory decremented in stock ledger.');
       onRefresh();
     } catch (e: any) {
       alert(e.message);
@@ -85,7 +100,7 @@ export default function AdminView({
       });
 
       if (!res.ok) throw new Error('Payment recording failed');
-      alert('Payment of ₹' + paymentAmount + ' recorded successfully!');
+      alert('Payment of ₹' + paymentAmount + ' recorded successfully.');
       setShowPaymentModal(false);
       onRefresh();
     } catch (e: any) {
@@ -94,95 +109,107 @@ export default function AdminView({
   };
 
   return (
-    <div className="mx-auto max-w-6xl space-y-8 pb-16">
-      {/* Admin Desk Header */}
-      <div className="flex flex-col justify-between rounded-2xl bg-gradient-to-r from-blue-700 to-indigo-800 p-6 text-white shadow-lg sm:flex-row sm:items-center">
+    <div className="space-y-6 pb-20 text-slate-100">
+      {/* Top Banner (Dark Theme) */}
+      <div className="flex flex-col justify-between rounded-3xl border border-[#222733] bg-[#12151b] p-6 shadow-xl sm:flex-row sm:items-center">
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-blue-200">
+          <span className="rounded-full bg-blue-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-blue-400 border border-blue-500/20">
             Factory Administration & Billing Desk
           </span>
-          <h2 className="text-2xl font-black">Orders, Invoicing & Dispatch Desk</h2>
-          <p className="mt-1 text-xs text-blue-100">
-            Verify stock availability, generate GST tax invoices, record dispatch, and track collections.
+          <h2 className="mt-1 text-xl font-bold text-white">Orders, Invoicing & Dispatch Desk</h2>
+          <p className="text-xs text-slate-400">
+            Verify stock coverage, review customer ML credit risk, raise GST invoices, and log dispatch.
           </p>
         </div>
 
         <button
           onClick={() => setShowPaymentModal(true)}
-          className="mt-4 sm:mt-0 inline-flex items-center space-x-2 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-blue-900 shadow-md hover:bg-blue-50 active:scale-95"
+          className="mt-4 sm:mt-0 inline-flex items-center space-x-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-lg shadow-indigo-600/30 hover:bg-indigo-500"
         >
-          <CreditCard className="h-4 w-4 text-blue-700" />
+          <CreditCard className="h-4 w-4" />
           <span>Record Customer Payment</span>
         </button>
       </div>
 
-      {/* Incoming Orders Section */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h3 className="text-sm font-bold uppercase tracking-wider text-slate-500">
-          Incoming Orders from Field Salesmen:
+      {/* Incoming Orders Section (Excel-Style Table) */}
+      <div className="rounded-3xl border border-[#222733] bg-[#12151b] p-6 shadow-xl">
+        <h3 className="text-sm font-bold text-white border-b border-[#222733] pb-3">
+          Incoming Field Sales Orders (Verification & Approval)
         </h3>
 
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b bg-slate-100 font-bold text-slate-700">
-                <th className="py-3 px-3">Order #</th>
-                <th className="py-3 px-3">Customer & Location</th>
-                <th className="py-3 px-3">Ordered Items</th>
-                <th className="py-3 px-3 text-right">Taxable Amount</th>
-                <th className="py-3 px-3 text-center">Stock Coverage Check</th>
-                <th className="py-3 px-3 text-right">Action</th>
+              <tr className="border-b border-[#222733] text-slate-400">
+                <th className="py-2.5 px-3">Order #</th>
+                <th className="py-2.5 px-3">Customer & Location</th>
+                <th className="py-2.5 px-3">Ordered Items</th>
+                <th className="py-2.5 px-3 text-right">Taxable Total</th>
+                <th className="py-2.5 px-3 text-center">Stock Coverage Check</th>
+                <th className="py-2.5 px-3 text-center">ML Credit Risk Assessment</th>
+                <th className="py-2.5 px-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200">
+            <tbody className="divide-y divide-[#222733]">
               {orders.map((ord) => {
                 const stockStatus = stockCheckMap[ord.id];
+                const risk = creditRiskMap[ord.customerId];
 
                 return (
-                  <tr key={ord.id} className="hover:bg-slate-50">
-                    <td className="py-3 px-3 font-bold text-slate-900">{ord.orderNumber}</td>
+                  <tr key={ord.id} className="hover:bg-[#181c24]/50 transition">
+                    <td className="py-3 px-3 font-semibold text-white">{ord.orderNumber}</td>
                     <td className="py-3 px-3">
-                      <span className="font-semibold text-slate-800">{ord.customer.name}</span>
-                      <p className="text-[11px] text-slate-500">
-                        {ord.customer.stateName} (State Code: {ord.customer.stateCode})
+                      <span className="font-semibold text-white">{ord.customer.name}</span>
+                      <p className="text-[10px] text-slate-500">
+                        {ord.customer.stateName} (State: {ord.customer.stateCode})
                       </p>
                     </td>
-                    <td className="py-3 px-3 font-medium text-slate-700">
+                    <td className="py-3 px-3 text-slate-300">
                       {ord.items.map((it: any) => `${it.quantity} pkts ${it.item.name}`).join(', ')}
                     </td>
-                    <td className="py-3 px-3 text-right font-bold text-slate-900">
+                    <td className="py-3 px-3 text-right font-bold text-white">
                       ₹
                       {ord.items
                         .reduce((sum: number, it: any) => sum + it.taxableAmount, 0)
                         .toFixed(2)}
                     </td>
 
-                    {/* Live Stock Check Column */}
+                    {/* Real-Time Stock Check */}
                     <td className="py-3 px-3 text-center">
                       {stockStatus ? (
                         stockStatus.canFulfill ? (
-                          <span className="inline-flex items-center space-x-1 rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-bold text-emerald-800">
-                            <CheckCircle className="h-3.5 w-3.5" />
-                            <span>Stock Covered ({stockStatus.checks[0]?.availableQty} avail)</span>
+                          <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-bold text-emerald-400 border border-emerald-500/30">
+                            [Covered: {stockStatus.checks[0]?.availableQty} avail]
                           </span>
                         ) : (
-                          <div className="inline-flex flex-col items-center">
-                            <span className="inline-flex items-center space-x-1 rounded-full bg-red-100 px-2.5 py-1 text-[11px] font-bold text-red-800">
-                              <AlertOctagon className="h-3.5 w-3.5" />
-                              <span>Shortage: {stockStatus.checks[0]?.shortageQty} pkts!</span>
-                            </span>
-                            <span className="text-[10px] text-slate-500">
-                              Avail: {stockStatus.checks[0]?.availableQty} | Req: {stockStatus.checks[0]?.requestedQty}
-                            </span>
-                          </div>
+                          <span className="rounded-full bg-rose-500/20 px-2.5 py-0.5 text-[10px] font-bold text-rose-400 border border-rose-500/30">
+                            [Shortage: {stockStatus.checks[0]?.shortageQty} pkts]
+                          </span>
                         )
                       ) : (
                         <button
                           onClick={() => handleCheckStock(ord.id)}
-                          className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+                          className="rounded-lg border border-[#2b3240] bg-[#181c24] px-2.5 py-1 text-[11px] font-medium text-slate-300 hover:bg-[#232834]"
                         >
                           Check Stock
                         </button>
+                      )}
+                    </td>
+
+                    {/* Integrated ML Credit Risk Assessment */}
+                    <td className="py-3 px-3 text-center">
+                      {risk ? (
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-semibold border ${
+                            risk.riskCategory === 'LOW_RISK'
+                              ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+                              : 'bg-rose-500/10 text-rose-400 border-rose-500/20'
+                          }`}
+                        >
+                          {risk.riskCategory} (Score {risk.creditRiskScore})
+                        </span>
+                      ) : (
+                        <span className="text-slate-500 text-[10px]">Evaluating...</span>
                       )}
                     </td>
 
@@ -192,24 +219,24 @@ export default function AdminView({
                         <div className="flex justify-end space-x-2">
                           <button
                             onClick={() => handleCheckStock(ord.id)}
-                            className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+                            className="rounded-lg border border-[#2b3240] bg-[#181c24] px-2 py-1 text-[11px] text-slate-300 hover:bg-[#232834]"
                           >
                             Verify
                           </button>
                           <button
                             onClick={() => handleApproveAndInvoice(ord.id)}
                             disabled={isProcessing}
-                            className="rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white shadow-sm hover:bg-emerald-700"
+                            className="rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white shadow hover:bg-emerald-500"
                           >
                             Approve & Raise GST Invoice
                           </button>
                         </div>
                       ) : ord.status === 'INVOICED' ? (
-                        <span className="rounded-full bg-purple-100 px-2 py-0.5 text-[10px] font-bold text-purple-800">
+                        <span className="rounded-full bg-purple-500/20 px-2.5 py-0.5 text-[10px] font-bold text-purple-400 border border-purple-500/30">
                           Invoiced
                         </span>
                       ) : (
-                        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-800">
+                        <span className="rounded-full bg-slate-800 px-2.5 py-0.5 text-[10px] font-medium text-slate-400">
                           {ord.status}
                         </span>
                       )}
@@ -222,54 +249,53 @@ export default function AdminView({
         </div>
       </div>
 
-      {/* Tax Invoices Desk */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h3 className="text-sm font-bold uppercase tracking-wider text-slate-500">
-          Generated GST Tax Invoices:
+      {/* Generated GST Tax Invoices Sheet */}
+      <div className="rounded-3xl border border-[#222733] bg-[#12151b] p-6 shadow-xl">
+        <h3 className="text-sm font-bold text-white border-b border-[#222733] pb-3">
+          Generated GST Tax Invoices & Physical Dispatch Log
         </h3>
 
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b bg-slate-100 font-bold text-slate-700">
-                <th className="py-3 px-3">Invoice #</th>
-                <th className="py-3 px-3">Date</th>
-                <th className="py-3 px-3">Customer</th>
-                <th className="py-3 px-3 text-right">Taxable</th>
-                <th className="py-3 px-3 text-right">CGST</th>
-                <th className="py-3 px-3 text-right">SGST</th>
-                <th className="py-3 px-3 text-right">IGST</th>
-                <th className="py-3 px-3 text-right">Total Amount</th>
-                <th className="py-3 px-3 text-center">Dispatch Status</th>
-                <th className="py-3 px-3 text-right">Actions</th>
+              <tr className="border-b border-[#222733] text-slate-400">
+                <th className="py-2.5 px-3">Invoice Number</th>
+                <th className="py-2.5 px-3">Date</th>
+                <th className="py-2.5 px-3">Customer</th>
+                <th className="py-2.5 px-3 text-right">Taxable</th>
+                <th className="py-2.5 px-3 text-right">CGST</th>
+                <th className="py-2.5 px-3 text-right">SGST</th>
+                <th className="py-2.5 px-3 text-right">IGST</th>
+                <th className="py-2.5 px-3 text-right">Invoice Total</th>
+                <th className="py-2.5 px-3 text-center">Dispatch Status</th>
+                <th className="py-2.5 px-3 text-right">Invoice Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200">
+            <tbody className="divide-y divide-[#222733]">
               {invoices.map((inv) => (
-                <tr key={inv.id} className="hover:bg-slate-50">
-                  <td className="py-3 px-3 font-bold text-slate-900">{inv.invoiceNumber}</td>
-                  <td className="py-3 px-3 text-slate-500">
+                <tr key={inv.id} className="hover:bg-[#181c24]/50 transition">
+                  <td className="py-3 px-3 font-semibold text-white">{inv.invoiceNumber}</td>
+                  <td className="py-3 px-3 text-slate-400">
                     {new Date(inv.invoiceDate).toLocaleDateString('en-IN')}
                   </td>
-                  <td className="py-3 px-3 font-semibold text-slate-800">{inv.customer.name}</td>
-                  <td className="py-3 px-3 text-right">₹{inv.taxableValue.toFixed(2)}</td>
-                  <td className="py-3 px-3 text-right text-slate-600">₹{inv.cgstAmount.toFixed(2)}</td>
-                  <td className="py-3 px-3 text-right text-slate-600">₹{inv.sgstAmount.toFixed(2)}</td>
-                  <td className="py-3 px-3 text-right text-slate-600">₹{inv.igstAmount.toFixed(2)}</td>
-                  <td className="py-3 px-3 text-right font-black text-emerald-700">
+                  <td className="py-3 px-3 font-medium text-slate-200">{inv.customer.name}</td>
+                  <td className="py-3 px-3 text-right text-slate-300">₹{inv.taxableValue.toFixed(2)}</td>
+                  <td className="py-3 px-3 text-right text-slate-400">₹{inv.cgstAmount.toFixed(2)}</td>
+                  <td className="py-3 px-3 text-right text-slate-400">₹{inv.sgstAmount.toFixed(2)}</td>
+                  <td className="py-3 px-3 text-right text-slate-400">₹{inv.igstAmount.toFixed(2)}</td>
+                  <td className="py-3 px-3 text-right font-bold text-emerald-400">
                     ₹{inv.totalAmount.toFixed(2)}
                   </td>
                   <td className="py-3 px-3 text-center">
                     {inv.order?.status === 'DISPATCHED' ? (
-                      <span className="inline-flex items-center space-x-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
-                        <Truck className="h-3 w-3" />
-                        <span>Dispatched</span>
+                      <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-400 border border-emerald-500/30">
+                        Dispatched
                       </span>
                     ) : (
                       <button
                         onClick={() => handleDispatch(inv.id)}
                         disabled={isProcessing}
-                        className="inline-flex items-center space-x-1 rounded-lg bg-blue-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-blue-700"
+                        className="inline-flex items-center space-x-1 rounded-lg bg-blue-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-blue-500"
                       >
                         <Truck className="h-3 w-3" />
                         <span>Dispatch Goods</span>
@@ -279,10 +305,10 @@ export default function AdminView({
                   <td className="py-3 px-3 text-right">
                     <button
                       onClick={() => setSelectedInvoice(inv)}
-                      className="inline-flex items-center space-x-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+                      className="inline-flex items-center space-x-1 rounded-lg border border-[#2b3240] bg-[#181c24] px-2.5 py-1 text-[11px] font-medium text-slate-300 hover:bg-[#232834]"
                     >
                       <Eye className="h-3 w-3" />
-                      <span>View Invoice</span>
+                      <span>View Tax Bill</span>
                     </button>
                   </td>
                 </tr>
@@ -292,25 +318,25 @@ export default function AdminView({
         </div>
       </div>
 
-      {/* Payment Recording Modal */}
+      {/* Payment Recording Modal (Dark Theme) */}
       {showPaymentModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
-            <h3 className="text-base font-black text-slate-900">Record Customer Payment</h3>
-            <p className="mt-1 text-xs text-slate-500">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-3xl border border-[#222733] bg-[#12151b] p-6 shadow-2xl text-white">
+            <h3 className="text-base font-bold text-white">Record Customer Collection Payment</h3>
+            <p className="mt-1 text-xs text-slate-400">
               Payments automatically update customer outstanding balance.
             </p>
 
             <div className="mt-4 space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700">Customer:</label>
+                <label className="block text-xs font-medium text-slate-400">Customer:</label>
                 <select
                   value={paymentCustomerId}
                   onChange={(e) => setPaymentCustomerId(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 p-2 text-xs font-medium"
+                  className="mt-1 w-full rounded-xl border border-[#2b3240] bg-[#181c24] p-2.5 text-xs text-white"
                 >
                   {customers.map((c) => (
-                    <option key={c.id} value={c.id}>
+                    <option key={c.id} value={c.id} className="bg-slate-900 text-white">
                       {c.name}
                     </option>
                   ))}
@@ -318,20 +344,20 @@ export default function AdminView({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700">Payment Amount (₹):</label>
+                <label className="block text-xs font-medium text-slate-400">Payment Amount (₹):</label>
                 <input
                   type="number"
                   value={paymentAmount}
                   onChange={(e) => setPaymentAmount(parseFloat(e.target.value) || 0)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm font-black text-emerald-700"
+                  className="mt-1 w-full rounded-xl border border-[#2b3240] bg-[#181c24] p-2 text-sm font-bold text-emerald-400"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700">Payment Mode:</label>
-                <select className="mt-1 w-full rounded-lg border border-slate-300 p-2 text-xs">
-                  <option>BANK_TRANSFER (NEFT/RTGS)</option>
-                  <option>UPI / QR</option>
+                <label className="block text-xs font-medium text-slate-400">Payment Mode:</label>
+                <select className="mt-1 w-full rounded-xl border border-[#2b3240] bg-[#181c24] p-2 text-xs text-white">
+                  <option>BANK_TRANSFER (NEFT / RTGS)</option>
+                  <option>UPI / QR Payment</option>
                   <option>CASH</option>
                   <option>CHEQUE</option>
                 </select>
@@ -340,13 +366,13 @@ export default function AdminView({
               <div className="flex justify-end space-x-2 pt-4">
                 <button
                   onClick={() => setShowPaymentModal(false)}
-                  className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100"
+                  className="rounded-xl border border-[#2b3240] px-4 py-2 text-xs font-semibold text-slate-400 hover:bg-[#181c24]"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleRecordPayment}
-                  className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow hover:bg-emerald-700"
+                  className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white shadow hover:bg-indigo-500"
                 >
                   Save Payment
                 </button>

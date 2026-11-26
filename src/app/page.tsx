@@ -117,7 +117,7 @@ export default function Home() {
       />
 
       {/* Main Content Area */}
-      <div className="ml-20 flex min-h-screen flex-col">
+      <div className="ml-16 flex min-h-screen flex-col">
         {/* Top Header */}
         <TopHeader
           activeRole={activeRole}

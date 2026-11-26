@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { ShoppingBag, Wifi, WifiOff, Send, CheckCircle2, Clock, Plus, Minus, AlertCircle } from 'lucide-react';
+import { ShoppingBag, Wifi, WifiOff, Send, CheckCircle2, Clock, Plus, Minus } from 'lucide-react';
 
 interface SalesmanViewProps {
   items: any[];
@@ -23,10 +23,8 @@ export default function SalesmanView({
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [successMsg, setSuccessMsg] = useState<string>('');
 
-  // Finished Goods for ordering
   const finishedProducts = items.filter((it) => it.type === 'FINISHED');
 
-  // Load offline queue from localStorage on mount (Feature 3: Offline Order Capture)
   useEffect(() => {
     const savedQueue = localStorage.getItem('nitt_offline_orders');
     if (savedQueue) {
@@ -88,17 +86,16 @@ export default function SalesmanView({
     const payload = {
       customerId: selectedCustomerId,
       items: orderItems,
-      notes: isOnline ? 'Placed via Mobile App' : 'Placed Offline - Synced',
+      notes: isOnline ? 'Placed via Field PWA' : 'Placed Offline - Synced',
     };
 
     setIsSubmitting(true);
 
     if (!isOnline) {
-      // Save to Offline Queue (Feature 3)
       const newQueue = [...offlineQueue, { ...payload, id: `OFFLINE-${Date.now()}` }];
       setOfflineQueue(newQueue);
       localStorage.setItem('nitt_offline_orders', JSON.stringify(newQueue));
-      setSuccessMsg('Order saved locally! Will sync automatically when network returns.');
+      setSuccessMsg('Order saved locally in offline queue. Will sync when network returns.');
       setQuantities({});
       setIsSubmitting(false);
       return;
@@ -113,7 +110,7 @@ export default function SalesmanView({
 
       if (!res.ok) throw new Error('Failed to create order');
 
-      setSuccessMsg('Order submitted directly to factory desk! No WhatsApp needed.');
+      setSuccessMsg('Order submitted directly to factory billing desk.');
       setQuantities({});
       onOrderCreated();
     } catch (err: any) {
@@ -124,7 +121,6 @@ export default function SalesmanView({
     }
   };
 
-  // Sync Offline Queue
   const handleSyncOfflineOrders = async () => {
     if (offlineQueue.length === 0) return;
     setIsSubmitting(true);
@@ -139,7 +135,7 @@ export default function SalesmanView({
       }
       setOfflineQueue([]);
       localStorage.removeItem('nitt_offline_orders');
-      setSuccessMsg('All offline orders successfully synced to factory!');
+      setSuccessMsg('All offline orders successfully synced to factory.');
       onOrderCreated();
     } catch (e: any) {
       alert('Sync error: ' + e.message);
@@ -149,185 +145,231 @@ export default function SalesmanView({
   };
 
   return (
-    <div className="mx-auto max-w-md pb-16">
-      {/* Mobile Header */}
-      <div className="sticky top-0 z-20 rounded-b-2xl bg-gradient-to-r from-emerald-600 to-teal-700 p-4 text-white shadow-lg">
-        <div className="flex items-center justify-between">
-          <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-200">
+    <div className="mx-auto max-w-4xl space-y-6 pb-24 text-slate-100">
+      {/* Top Banner (Dark Charcoal) */}
+      <div className="flex flex-col justify-between rounded-3xl border border-[#222733] bg-[#12151b] p-6 shadow-xl sm:flex-row sm:items-center">
+        <div>
+          <div className="flex items-center space-x-2">
+            <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-400 border border-emerald-500/20">
               Field Sales Portal (PWA)
             </span>
-            <h2 className="text-lg font-black">Salesman Order Entry</h2>
           </div>
-          {/* Network Status Toggle / Indicator */}
+          <h2 className="mt-1 text-xl font-bold text-white">Salesman Order Entry Sheet</h2>
+          <p className="text-xs text-slate-400">
+            Submit orders directly to factory desk without WhatsApp or phone calls.
+          </p>
+        </div>
+
+        {/* Network Status Toggle */}
+        <div className="mt-4 flex items-center space-x-3 sm:mt-0">
           <button
             onClick={() => setIsOnline(!isOnline)}
-            title="Click to toggle Online/Offline simulation"
-            className={`flex items-center space-x-1.5 rounded-full px-3 py-1 text-xs font-semibold transition ${
-              isOnline ? 'bg-emerald-500 text-white' : 'bg-amber-500 text-white'
+            title="Click to toggle network state simulation"
+            className={`flex items-center space-x-1.5 rounded-full px-3 py-1.5 text-xs font-semibold border transition ${
+              isOnline
+                ? 'border-emerald-500/30 bg-emerald-950/40 text-emerald-400'
+                : 'border-amber-500/30 bg-amber-950/40 text-amber-400'
             }`}
           >
             {isOnline ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}
             <span>{isOnline ? 'Online' : 'Offline Mode'}</span>
           </button>
         </div>
-
-        {/* Offline Queue Bar */}
-        {offlineQueue.length > 0 && (
-          <div className="mt-3 flex items-center justify-between rounded-lg bg-amber-600/90 px-3 py-1.5 text-xs text-white">
-            <div className="flex items-center space-x-1.5">
-              <Clock className="h-4 w-4" />
-              <span>{offlineQueue.length} order(s) stored locally</span>
-            </div>
-            {isOnline && (
-              <button
-                onClick={handleSyncOfflineOrders}
-                disabled={isSubmitting}
-                className="rounded bg-white px-2 py-0.5 font-bold text-amber-800 shadow hover:bg-amber-50"
-              >
-                Sync Now
-              </button>
-            )}
-          </div>
-        )}
       </div>
 
+      {/* Offline Queue Notification */}
+      {offlineQueue.length > 0 && (
+        <div className="flex items-center justify-between rounded-2xl border border-amber-500/30 bg-amber-950/30 p-4 text-xs text-amber-200">
+          <div className="flex items-center space-x-2">
+            <Clock className="h-4 w-4 text-amber-400" />
+            <span>{offlineQueue.length} order(s) stored locally on device</span>
+          </div>
+          {isOnline && (
+            <button
+              onClick={handleSyncOfflineOrders}
+              disabled={isSubmitting}
+              className="rounded-lg bg-amber-500 px-3 py-1 text-xs font-bold text-black shadow hover:bg-amber-400"
+            >
+              Sync to Factory Now
+            </button>
+          )}
+        </div>
+      )}
+
       {successMsg && (
-        <div className="mt-4 flex items-center space-x-2 rounded-xl bg-emerald-100 p-3 text-xs font-semibold text-emerald-800 shadow-sm border border-emerald-300">
-          <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+        <div className="flex items-center space-x-2 rounded-2xl border border-emerald-500/30 bg-emerald-950/30 p-4 text-xs font-medium text-emerald-300">
+          <CheckCircle2 className="h-4 w-4 text-emerald-400" />
           <span>{successMsg}</span>
         </div>
       )}
 
       {/* Select Customer Card */}
-      <div className="mt-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-        <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
-          Select Retailer / Distributor:
+      <div className="rounded-3xl border border-[#222733] bg-[#12151b] p-6 shadow-xl">
+        <label className="block text-xs font-semibold text-slate-400">
+          Select Retailer or Distributor:
         </label>
         <select
           value={selectedCustomerId}
           onChange={(e) => setSelectedCustomerId(e.target.value)}
-          className="mt-1.5 w-full rounded-lg border border-slate-300 bg-slate-50 p-2.5 text-sm font-semibold text-slate-800 focus:border-emerald-500 focus:outline-none"
+          className="mt-2 w-full rounded-xl border border-[#232834] bg-[#181c24] p-3 text-sm font-medium text-white focus:border-indigo-500 focus:outline-none cursor-pointer"
         >
           {customers.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name} ({c.stateName} - {c.type})
+            <option key={c.id} value={c.id} className="bg-slate-900 text-white">
+              {c.name} ({c.stateName} - {c.type}) • Code: {c.code}
             </option>
           ))}
         </select>
       </div>
 
-      {/* Products Catalog */}
-      <div className="mt-4">
-        <h3 className="px-1 text-xs font-bold uppercase tracking-wider text-slate-500">
-          Available Products:
+      {/* Products Catalog as Excel-Style Order Table */}
+      <div className="rounded-3xl border border-[#222733] bg-[#12151b] p-6 shadow-xl">
+        <h3 className="text-sm font-bold text-white border-b border-[#222733] pb-3">
+          Product Catalog & Order Stepper
         </h3>
-        <div className="mt-2 space-y-3">
-          {finishedProducts.map((p) => {
-            const qty = quantities[p.id] || 0;
-            return (
-              <div
-                key={p.id}
-                className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-slate-300"
-              >
-                <div>
-                  <h4 className="text-sm font-bold text-slate-900">{p.name}</h4>
-                  <p className="text-xs text-slate-500">HSN {p.hsnCode} • GST 5%</p>
-                  <p className="mt-1 text-sm font-extrabold text-emerald-700">
-                    ₹{p.sellingPrice.toFixed(2)}{' '}
-                    <span className="text-[10px] font-normal text-slate-400">/ packet</span>
-                  </p>
-                  <p className="text-[11px] font-medium text-slate-500">
-                    Factory Stock: <span className="font-bold text-slate-700">{p.currentStock}</span> pkts
-                  </p>
-                </div>
 
-                {/* Stepper Buttons */}
-                <div className="flex items-center space-x-2">
-                  <button
-                    onClick={() => handleQtyChange(p.id, -10)}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200 active:scale-95"
-                  >
-                    <Minus className="h-4 w-4" />
-                  </button>
-                  <input
-                    type="number"
-                    value={qty}
-                    onChange={(e) =>
-                      setQuantities({ ...quantities, [p.id]: Math.max(0, parseInt(e.target.value) || 0) })
-                    }
-                    className="h-8 w-16 rounded-lg border border-slate-300 text-center text-sm font-bold text-slate-900"
-                  />
-                  <button
-                    onClick={() => handleQtyChange(p.id, 10)}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200 active:scale-95"
-                  >
-                    <Plus className="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
-            );
-          })}
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead>
+              <tr className="border-b border-[#222733] text-slate-400">
+                <th className="py-2.5 px-3">Product Description</th>
+                <th className="py-2.5 px-3">HSN Code</th>
+                <th className="py-2.5 px-3 text-right">Factory Stock</th>
+                <th className="py-2.5 px-3 text-right">Unit Price</th>
+                <th className="py-2.5 px-3 text-center">Order Quantity</th>
+                <th className="py-2.5 px-3 text-right">Line Total</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#222733]">
+              {finishedProducts.map((p) => {
+                const qty = quantities[p.id] || 0;
+                const lineTotal = qty * p.sellingPrice;
+
+                return (
+                  <tr key={p.id} className="hover:bg-[#181c24]/50 transition">
+                    <td className="py-3 px-3">
+                      <span className="font-semibold text-white">{p.name}</span>
+                      <p className="text-[10px] text-slate-500">GST 5% included</p>
+                    </td>
+                    <td className="py-3 px-3 font-mono text-slate-400">{p.hsnCode}</td>
+                    <td className="py-3 px-3 text-right font-medium text-slate-300">
+                      {p.currentStock} pkts
+                    </td>
+                    <td className="py-3 px-3 text-right font-semibold text-emerald-400">
+                      ₹{p.sellingPrice.toFixed(2)}
+                    </td>
+
+                    {/* Stepper Controls */}
+                    <td className="py-3 px-3">
+                      <div className="flex items-center justify-center space-x-2">
+                        <button
+                          onClick={() => handleQtyChange(p.id, -10)}
+                          className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#2b3240] bg-[#181c24] text-slate-300 hover:bg-[#232834]"
+                        >
+                          <Minus className="h-3.5 w-3.5" />
+                        </button>
+                        <input
+                          type="number"
+                          value={qty}
+                          onChange={(e) =>
+                            setQuantities({
+                              ...quantities,
+                              [p.id]: Math.max(0, parseInt(e.target.value) || 0),
+                            })
+                          }
+                          className="h-7 w-16 rounded-lg border border-[#2b3240] bg-[#181c24] text-center text-xs font-bold text-white focus:outline-none focus:border-indigo-500"
+                        />
+                        <button
+                          onClick={() => handleQtyChange(p.id, 10)}
+                          className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#2b3240] bg-[#181c24] text-slate-300 hover:bg-[#232834]"
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </td>
+
+                    <td className="py-3 px-3 text-right font-bold text-white">
+                      ₹{lineTotal.toFixed(2)}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       </div>
 
-      {/* Floating Bottom Order Summary & Action */}
-      <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-slate-200 bg-white p-4 shadow-2xl">
-        <div className="mx-auto flex max-w-md items-center justify-between">
+      {/* Floating Bottom Bar (Dark Mode) */}
+      <div className="fixed bottom-0 left-16 right-0 z-30 border-t border-[#222733] bg-[#0d0f12]/95 p-4 backdrop-blur shadow-2xl">
+        <div className="mx-auto flex max-w-4xl items-center justify-between">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Taxable</p>
-            <p className="text-lg font-black text-slate-900">₹{calculateTotal().toFixed(2)}</p>
+            <span className="text-[10px] font-semibold text-slate-400">Total Taxable Value</span>
+            <p className="text-xl font-bold text-white">₹{calculateTotal().toFixed(2)}</p>
           </div>
           <button
             onClick={handlePlaceOrder}
             disabled={isSubmitting}
-            className="inline-flex items-center space-x-2 rounded-xl bg-emerald-600 px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-emerald-600/30 hover:bg-emerald-700 active:scale-95 disabled:opacity-50"
+            className="inline-flex items-center space-x-2 rounded-xl bg-indigo-600 px-6 py-2.5 text-xs font-bold text-white shadow-lg shadow-indigo-600/30 hover:bg-indigo-500 disabled:opacity-50"
           >
-            <Send className="h-4 w-4" />
-            <span>{isSubmitting ? 'Placing...' : 'Submit Order'}</span>
+            <Send className="h-3.5 w-3.5" />
+            <span>{isSubmitting ? 'Submitting...' : 'Submit Order to Factory'}</span>
           </button>
         </div>
       </div>
 
-      {/* Recent Orders List */}
-      <div className="mt-8">
-        <h3 className="px-1 text-xs font-bold uppercase tracking-wider text-slate-500">
-          My Recent Orders:
+      {/* Recent Orders Sheet */}
+      <div className="rounded-3xl border border-[#222733] bg-[#12151b] p-6 shadow-xl">
+        <h3 className="text-sm font-bold text-white border-b border-[#222733] pb-3">
+          My Order History & Real-Time Status
         </h3>
-        <div className="mt-2 space-y-2">
-          {orders.map((ord) => {
-            const statusColors: any = {
-              SUBMITTED: 'bg-blue-100 text-blue-800',
-              APPROVED: 'bg-amber-100 text-amber-800',
-              INVOICED: 'bg-purple-100 text-purple-800',
-              DISPATCHED: 'bg-emerald-100 text-emerald-800',
-              REJECTED: 'bg-red-100 text-red-800',
-            };
-            return (
-              <div key={ord.id} className="rounded-xl border border-slate-200 bg-white p-3 text-xs shadow-sm">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-slate-900">{ord.orderNumber}</span>
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                      statusColors[ord.status] || 'bg-slate-100 text-slate-800'
-                    }`}
-                  >
-                    {ord.status}
-                  </span>
-                </div>
-                <p className="mt-1 text-slate-600">{ord.customer.name}</p>
-                <div className="mt-2 flex justify-between border-t border-slate-100 pt-1.5 text-slate-500">
-                  <span>
-                    Items:{' '}
-                    {ord.items.map((it: any) => `${it.quantity} pkts ${it.item.name}`).join(', ')}
-                  </span>
-                  <span className="font-semibold text-slate-700">
-                    ₹{ord.items.reduce((s: number, it: any) => s + it.taxableAmount, 0).toFixed(2)}
-                  </span>
-                </div>
-              </div>
-            );
-          })}
+
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead>
+              <tr className="border-b border-[#222733] text-slate-400">
+                <th className="py-2.5 px-3">Order Number</th>
+                <th className="py-2.5 px-3">Retailer / Distributor</th>
+                <th className="py-2.5 px-3">Items Ordered</th>
+                <th className="py-2.5 px-3 text-right">Taxable Total</th>
+                <th className="py-2.5 px-3 text-center">Lifecycle Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#222733]">
+              {orders.map((ord) => {
+                const statusStyles: any = {
+                  SUBMITTED: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
+                  APPROVED: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
+                  INVOICED: 'bg-purple-500/10 text-purple-400 border-purple-500/20',
+                  DISPATCHED: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+                  REJECTED: 'bg-rose-500/10 text-rose-400 border-rose-500/20',
+                };
+
+                return (
+                  <tr key={ord.id} className="hover:bg-[#181c24]/50 transition">
+                    <td className="py-3 px-3 font-semibold text-white">{ord.orderNumber}</td>
+                    <td className="py-3 px-3 font-medium text-slate-300">{ord.customer.name}</td>
+                    <td className="py-3 px-3 text-slate-400">
+                      {ord.items.map((it: any) => `${it.quantity} pkts ${it.item.name}`).join(', ')}
+                    </td>
+                    <td className="py-3 px-3 text-right font-bold text-white">
+                      ₹
+                      {ord.items
+                        .reduce((s: number, it: any) => s + it.taxableAmount, 0)
+                        .toFixed(2)}
+                    </td>
+                    <td className="py-3 px-3 text-center">
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold border ${
+                          statusStyles[ord.status] || 'bg-slate-800 text-slate-400'
+                        }`}
+                      >
+                        {ord.status}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
