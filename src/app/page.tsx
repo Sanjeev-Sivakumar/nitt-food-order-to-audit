@@ -1,28 +1,20 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import {
-  Smartphone,
-  Factory,
-  Building2,
-  FileSpreadsheet,
-  Crown,
-  RotateCcw,
-  CheckCircle2,
-  ExternalLink,
-  Flame,
-} from 'lucide-react';
+import { ShieldAlert, Lock, ArrowLeft } from 'lucide-react';
+import Sidebar from '@/components/Sidebar';
+import TopHeader from '@/components/TopHeader';
+import OverviewDashboard from '@/components/OverviewDashboard';
 import SalesmanView from '@/components/SalesmanView';
 import ProductionView from '@/components/ProductionView';
 import AdminView from '@/components/AdminView';
 import AuditorView from '@/components/AuditorView';
-import OwnerView from '@/components/OwnerView';
+import MLDashboardView from '@/components/MLDashboardView';
+import { UserRole, checkPermission } from '@/lib/rbac';
 
-export default function HomePage() {
-  const [activeRole, setActiveRole] = useState<
-    'salesman' | 'production' | 'admin' | 'auditor' | 'owner'
-  >('admin');
-
+export default function Home() {
+  const [activeRole, setActiveRole] = useState<UserRole>('OWNER');
+  const [currentTab, setCurrentTab] = useState<string>('overview');
   const [masterData, setMasterData] = useState<{
     items: any[];
     customers: any[];
@@ -57,14 +49,30 @@ export default function HomePage() {
     loadData();
   }, []);
 
+  // When role changes, if current tab is not allowed, redirect to default allowed tab
+  const handleRoleChange = (newRole: UserRole) => {
+    setActiveRole(newRole);
+    if (newRole === 'SALESMAN') {
+      setCurrentTab('salesman');
+    } else if (newRole === 'PRODUCTION') {
+      setCurrentTab('production');
+    } else if (newRole === 'ADMIN') {
+      setCurrentTab('admin');
+    } else if (newRole === 'AUDITOR') {
+      setCurrentTab('auditor');
+    } else {
+      setCurrentTab('overview');
+    }
+  };
+
   const handleResetBenchmark = async () => {
-    if (!confirm('Reset database to Section 5 benchmark opening master data?')) return;
+    if (!confirm('Reset MySQL database to Section 5 benchmark opening master data?')) return;
     setIsResetting(true);
     try {
       const res = await fetch('/api/benchmark/reset', { method: 'POST' });
       const data = await res.json();
       if (data.success) {
-        alert('✅ Master data and opening balances successfully reset to Section 5 benchmark!');
+        alert('✅ MySQL database and stock ledger successfully reset to Section 5 benchmark!');
         loadData();
       } else {
         alert('Reset failed: ' + data.error);
@@ -76,152 +84,118 @@ export default function HomePage() {
     }
   };
 
+  // Check RBAC permissions for current tab
+  const isTabAllowed = () => {
+    if (activeRole === 'OWNER') return true;
+    if (currentTab === 'overview') return checkPermission(activeRole, 'canViewExecutiveCockpit');
+    if (currentTab === 'salesman') return checkPermission(activeRole, 'canCreateOrders');
+    if (currentTab === 'production') return checkPermission(activeRole, 'canExecuteProduction');
+    if (currentTab === 'admin') return checkPermission(activeRole, 'canApproveOrders');
+    if (currentTab === 'auditor') return checkPermission(activeRole, 'canAccessAuditorReports');
+    if (currentTab === 'ml') return checkPermission(activeRole, 'canAccessMLPredictions');
+    return false;
+  };
+
+  const tabTitles: Record<string, string> = {
+    overview: 'Executive Overview',
+    salesman: 'Field Sales Mobile Order Entry',
+    production: 'Production Floor & Recipe BOM Logger',
+    admin: 'Factory Admin, Invoicing & Dispatch Desk',
+    auditor: 'Auditor & Tax Compliance Workspace',
+    ml: 'Machine Learning & Predictive Analytics',
+  };
+
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      {/* Top Header */}
-      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur shadow-sm">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
-          <div className="flex items-center space-x-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white font-black">
-              CDI
+    <div className="min-h-screen bg-[#0b0d10] text-slate-100 antialiased selection:bg-indigo-500 selection:text-white">
+      {/* Left Vertical Icon Sidebar */}
+      <Sidebar
+        currentTab={currentTab}
+        onSelectTab={setCurrentTab}
+        activeRole={activeRole}
+        onResetBenchmark={handleResetBenchmark}
+        isResetting={isResetting}
+      />
+
+      {/* Main Content Area */}
+      <div className="ml-20 flex min-h-screen flex-col">
+        {/* Top Header */}
+        <TopHeader
+          activeRole={activeRole}
+          onChangeRole={handleRoleChange}
+          title={tabTitles[currentTab] || 'Dashboard'}
+        />
+
+        {/* Page Content */}
+        <main className="flex-1 p-8">
+          {loading ? (
+            <div className="flex h-96 items-center justify-center text-sm font-semibold text-slate-400">
+              Connecting to MySQL 8.0 & loading factory data...
             </div>
-            <div>
-              <div className="flex items-center space-x-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">
-                  NIT Tiruchirappalli • Internship Prototype
-                </span>
-                <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
-                  Benchmark 100% Verified
-                </span>
+          ) : !isTabAllowed() ? (
+            // Strict RBAC Access Denied Barrier
+            <div className="mx-auto mt-16 max-w-lg rounded-3xl border border-rose-500/30 bg-[#13161b] p-8 text-center shadow-2xl">
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-500/10 text-rose-400 border border-rose-500/20">
+                <Lock className="h-8 w-8 text-rose-500" />
               </div>
-              <h1 className="text-base font-black tracking-tight text-slate-900">
-                Order-to-Audit Manufacturing System
-              </h1>
+              <h2 className="mt-4 text-xl font-black text-white">Access Restricted (RBAC Enforcement)</h2>
+              <p className="mt-2 text-xs text-slate-400">
+                Your current role <strong className="text-white">'{activeRole}'</strong> does not have permission
+                to access this workspace. Role-Based Access Control is strictly enforced in this system.
+              </p>
+              <div className="mt-6 flex justify-center space-x-3">
+                <button
+                  onClick={() => handleRoleChange('OWNER')}
+                  className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-lg shadow-indigo-600/30 hover:bg-indigo-500"
+                >
+                  Switch to Owner (Full Access)
+                </button>
+              </div>
             </div>
-          </div>
+          ) : (
+            <>
+              {currentTab === 'overview' && (
+                <OverviewDashboard
+                  orders={orders}
+                  invoices={invoices}
+                  items={masterData.items}
+                  onNavigateTab={setCurrentTab}
+                />
+              )}
 
-          {/* Quick Actions */}
-          <div className="flex items-center space-x-3">
-            <button
-              onClick={handleResetBenchmark}
-              disabled={isResetting}
-              className="inline-flex items-center space-x-1.5 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 shadow-sm hover:bg-slate-50 active:scale-95"
-            >
-              <RotateCcw className={`h-3.5 w-3.5 ${isResetting ? 'animate-spin' : ''}`} />
-              <span>{isResetting ? 'Resetting...' : 'Reset Benchmark Data'}</span>
-            </button>
-          </div>
-        </div>
+              {currentTab === 'salesman' && (
+                <SalesmanView
+                  items={masterData.items}
+                  customers={masterData.customers}
+                  orders={orders}
+                  onOrderCreated={loadData}
+                />
+              )}
 
-        {/* Role Navigation Bar */}
-        <div className="border-t border-slate-100 bg-slate-100/70">
-          <div className="mx-auto flex max-w-7xl space-x-1 overflow-x-auto px-4 py-1.5 text-xs">
-            <button
-              onClick={() => setActiveRole('salesman')}
-              className={`inline-flex items-center space-x-2 rounded-lg px-3 py-2 font-bold transition ${
-                activeRole === 'salesman'
-                  ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'text-slate-600 hover:bg-slate-200/60'
-              }`}
-            >
-              <Smartphone className="h-4 w-4" />
-              <span>Salesman (Mobile PWA)</span>
-            </button>
+              {currentTab === 'production' && (
+                <ProductionView
+                  items={masterData.items}
+                  boms={masterData.boms}
+                  onProductionCompleted={loadData}
+                />
+              )}
 
-            <button
-              onClick={() => setActiveRole('production')}
-              className={`inline-flex items-center space-x-2 rounded-lg px-3 py-2 font-bold transition ${
-                activeRole === 'production'
-                  ? 'bg-amber-600 text-white shadow-sm'
-                  : 'text-slate-600 hover:bg-slate-200/60'
-              }`}
-            >
-              <Factory className="h-4 w-4" />
-              <span>Production Supervisor (BOM & Variance)</span>
-            </button>
+              {currentTab === 'admin' && (
+                <AdminView
+                  orders={orders}
+                  invoices={invoices}
+                  items={masterData.items}
+                  customers={masterData.customers}
+                  onRefresh={loadData}
+                />
+              )}
 
-            <button
-              onClick={() => setActiveRole('admin')}
-              className={`inline-flex items-center space-x-2 rounded-lg px-3 py-2 font-bold transition ${
-                activeRole === 'admin'
-                  ? 'bg-blue-600 text-white shadow-sm'
-                  : 'text-slate-600 hover:bg-slate-200/60'
-              }`}
-            >
-              <Building2 className="h-4 w-4" />
-              <span>Factory Admin (GST Invoices & Dispatch)</span>
-            </button>
+              {currentTab === 'auditor' && <AuditorView />}
 
-            <button
-              onClick={() => setActiveRole('auditor')}
-              className={`inline-flex items-center space-x-2 rounded-lg px-3 py-2 font-bold transition ${
-                activeRole === 'auditor'
-                  ? 'bg-slate-900 text-white shadow-sm'
-                  : 'text-slate-600 hover:bg-slate-200/60'
-              }`}
-            >
-              <FileSpreadsheet className="h-4 w-4" />
-              <span>Auditor & Tax (Ledger & Tally XML)</span>
-            </button>
-
-            <button
-              onClick={() => setActiveRole('owner')}
-              className={`inline-flex items-center space-x-2 rounded-lg px-3 py-2 font-bold transition ${
-                activeRole === 'owner'
-                  ? 'bg-purple-700 text-white shadow-sm'
-                  : 'text-slate-600 hover:bg-slate-200/60'
-              }`}
-            >
-              <Crown className="h-4 w-4" />
-              <span>Owner Dashboard (Cockpit & Alerts)</span>
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* Main Workspace */}
-      <main className="mx-auto max-w-7xl px-4 py-6">
-        {loading ? (
-          <div className="flex h-64 items-center justify-center text-sm font-semibold text-slate-500">
-            Initializing factory data...
-          </div>
-        ) : (
-          <>
-            {activeRole === 'salesman' && (
-              <SalesmanView
-                items={masterData.items}
-                customers={masterData.customers}
-                orders={orders}
-                onOrderCreated={loadData}
-              />
-            )}
-
-            {activeRole === 'production' && (
-              <ProductionView
-                items={masterData.items}
-                boms={masterData.boms}
-                onProductionCompleted={loadData}
-              />
-            )}
-
-            {activeRole === 'admin' && (
-              <AdminView
-                orders={orders}
-                invoices={invoices}
-                items={masterData.items}
-                customers={masterData.customers}
-                onRefresh={loadData}
-              />
-            )}
-
-            {activeRole === 'auditor' && <AuditorView />}
-
-            {activeRole === 'owner' && (
-              <OwnerView orders={orders} items={masterData.items} />
-            )}
-          </>
-        )}
-      </main>
+              {currentTab === 'ml' && <MLDashboardView />}
+            </>
+          )}
+        </main>
+      </div>
     </div>
   );
 }
