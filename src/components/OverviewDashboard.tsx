@@ -272,7 +272,7 @@ export default function OverviewDashboard({
                 <p className="text-lg font-black text-white">₹1,434</p>
               </div>
             </div>
-            <span className="text-xs font-bold text-emerald-400">▲ 12.4%</span>
+            <span className="text-xs font-bold text-emerald-400">+12.4%</span>
           </div>
         </div>
       </div>
@@ -346,7 +346,7 @@ export default function OverviewDashboard({
           </div>
 
           <p className="mt-4 border-t border-[#222733] pt-3 text-[10px] text-slate-400">
-            💡 Most batch expenses stem from Flour and Cooking Oil, while packaging is 10.4%.
+            Note: Most batch expenses stem from Flour and Cooking Oil, while packaging is 10.4%.
           </p>
         </div>
 

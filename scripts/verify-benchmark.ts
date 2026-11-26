@@ -210,16 +210,16 @@ async function runBenchmarkVerification() {
 
   let allPass = true;
   for (const c of checks) {
-    const status = c.pass ? '✅ [PASS]' : '❌ [FAIL]';
+    const status = c.pass ? '[PASS]' : '[FAIL]';
     if (!c.pass) allPass = false;
     console.log(`${status} | ${c.check.padEnd(40)} | Expected: ${c.expected.padEnd(45)} | Actual: ${c.actual}`);
   }
 
   console.log('\n================================================================');
   if (allPass) {
-    console.log('   🎉 ALL 11 BENCHMARK CHECKS PASSED WITH 100% MATHEMATICAL PRECISION!');
+    console.log('   ALL 11 BENCHMARK CHECKS PASSED WITH 100% MATHEMATICAL PRECISION!');
   } else {
-    console.log('   ⚠️ SOME BENCHMARK CHECKS FAILED! Please inspect table above.');
+    console.log('   SOME BENCHMARK CHECKS FAILED! Please inspect table above.');
   }
   console.log('================================================================\n');
 

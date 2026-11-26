@@ -163,7 +163,7 @@ export default function OwnerView({ orders, items }: OwnerViewProps) {
               <div className="flex items-center space-x-3">
                 {run.isYieldFlagged && (
                   <span className="rounded-full bg-red-100 px-3 py-1 text-xs font-bold text-red-800">
-                    ⚠️ Yield Loss: {run.yieldVariancePct}%
+                    Yield Loss: {run.yieldVariancePct}%
                   </span>
                 )}
                 <span className="text-xs font-bold text-slate-800">

@@ -235,7 +235,7 @@ export default function ProductionView({
             </div>
             {yieldVariance.flagged && (
               <p className="mt-1 text-[10px] font-bold text-red-600">
-                ⚠️ {t('Yield loss exceeds 3% benchmark limit', 'எதிர்பார்த்ததை விட 3% குறைவான உற்பத்தி')}
+                {t('Yield loss exceeds 3% benchmark limit', 'எதிர்பார்த்ததை விட 3% குறைவான உற்பத்தி')}
               </p>
             )}
           </div>

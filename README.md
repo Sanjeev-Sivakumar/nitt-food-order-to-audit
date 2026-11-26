@@ -50,17 +50,17 @@ Every single test case in Section 5 was executed through our automated test suit
 
 | # | Check | Expected (Problem Statement) | Actual System Result | Status |
 | :-: | :--- | :--- | :--- | :-: |
-| 1 | **Flour closing balance** | 120 kg (100 + 60 − 40) | **120 kg** | ✅ PASS |
-| 2 | **Oil closing balance** | 19.5 L | **19.5 L** | ✅ PASS |
-| 3 | **Pouches closing balance** | 306 (188 used + 6 damaged) | **306 pieces** | ✅ PASS |
-| 4 | **Finished goods after run** | 238 packets (50 + 188) | **238 packets** | ✅ PASS |
-| 5 | **Finished goods after Retailer A dispatch** | 88 packets | **88 packets** | ✅ PASS |
-| 6 | **Yield variance** | 188 vs 200 expected, −6%, flagged | **-6.0% (Flagged: true)** | ✅ PASS |
-| 7 | **Oil consumption variance** | +5%, flagged | **+5.0% (Flagged: true)** | ✅ PASS |
-| 8 | **Retailer A invoice** | ₹7,500 taxable + ₹187.50 CGST + ₹187.50 SGST = ₹7,875 | **₹7,500 + ₹187.50 + ₹187.50 = ₹7,875.00** | ✅ PASS |
-| 9 | **Retailer A outstanding** | ₹3,875 | **₹3,875.00** (₹7,875 billed − ₹4,000 paid) | ✅ PASS |
-| 10 | **Distributor B order** | Shortage of 32 packets flagged; IGST applies | **Shortage: 32 pkts flagged; IGST 5% calculated** | ✅ PASS |
-| 11 | **Cost per packet & margin** | Valuation & overhead rule stated | **Cost: ₹31.54/pkt (Selling: ₹50.00, Margin: ₹18.46)** | ✅ PASS |
+| 1 | **Flour closing balance** | 120 kg (100 + 60 − 40) | **120 kg** | [PASS] |
+| 2 | **Oil closing balance** | 19.5 L | **19.5 L** | [PASS] |
+| 3 | **Pouches closing balance** | 306 (188 used + 6 damaged) | **306 pieces** | [PASS] |
+| 4 | **Finished goods after run** | 238 packets (50 + 188) | **238 packets** | [PASS] |
+| 5 | **Finished goods after Retailer A dispatch** | 88 packets | **88 packets** | [PASS] |
+| 6 | **Yield variance** | 188 vs 200 expected, −6%, flagged | **-6.0% (Flagged: true)** | [PASS] |
+| 7 | **Oil consumption variance** | +5%, flagged | **+5.0% (Flagged: true)** | [PASS] |
+| 8 | **Retailer A invoice** | ₹7,500 taxable + ₹187.50 CGST + ₹187.50 SGST = ₹7,875 | **₹7,500 + ₹187.50 + ₹187.50 = ₹7,875.00** | [PASS] |
+| 9 | **Retailer A outstanding** | ₹3,875 | **₹3,875.00** (₹7,875 billed − ₹4,000 paid) | [PASS] |
+| 10 | **Distributor B order** | Shortage of 32 packets flagged; IGST applies | **Shortage: 32 pkts flagged; IGST 5% calculated** | [PASS] |
+| 11 | **Cost per packet & margin** | Valuation & overhead rule stated | **Cost: ₹31.54/pkt (Selling: ₹50.00, Margin: ₹18.46)** | [PASS] |
 
 ---
 

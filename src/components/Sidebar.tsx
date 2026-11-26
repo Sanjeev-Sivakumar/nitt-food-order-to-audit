@@ -12,6 +12,7 @@ import {
   RotateCcw,
   LogOut,
   ShieldAlert,
+  Lock,
 } from 'lucide-react';
 import { UserRole, checkPermission } from '@/lib/rbac';
 
@@ -106,8 +107,8 @@ export default function Sidebar({
               >
                 <item.icon className="h-5 w-5" />
                 {!isAllowed && (
-                  <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-rose-500/80 text-[8px] text-white">
-                    🔒
+                  <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-rose-500/80 text-white">
+                    <Lock className="h-2.5 w-2.5" />
                   </span>
                 )}
               </button>

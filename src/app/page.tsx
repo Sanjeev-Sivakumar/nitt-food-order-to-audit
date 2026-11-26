@@ -72,7 +72,7 @@ export default function Home() {
       const res = await fetch('/api/benchmark/reset', { method: 'POST' });
       const data = await res.json();
       if (data.success) {
-        alert('✅ MySQL database and stock ledger successfully reset to Section 5 benchmark!');
+        alert('MySQL database and stock ledger successfully reset to Section 5 benchmark.');
         loadData();
       } else {
         alert('Reset failed: ' + data.error);

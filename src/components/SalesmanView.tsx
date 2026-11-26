@@ -98,7 +98,7 @@ export default function SalesmanView({
       const newQueue = [...offlineQueue, { ...payload, id: `OFFLINE-${Date.now()}` }];
       setOfflineQueue(newQueue);
       localStorage.setItem('nitt_offline_orders', JSON.stringify(newQueue));
-      setSuccessMsg('⚡ Order saved locally! Will sync automatically when network returns.');
+      setSuccessMsg('Order saved locally! Will sync automatically when network returns.');
       setQuantities({});
       setIsSubmitting(false);
       return;
@@ -113,7 +113,7 @@ export default function SalesmanView({
 
       if (!res.ok) throw new Error('Failed to create order');
 
-      setSuccessMsg('🎉 Order submitted directly to factory desk! No WhatsApp needed.');
+      setSuccessMsg('Order submitted directly to factory desk! No WhatsApp needed.');
       setQuantities({});
       onOrderCreated();
     } catch (err: any) {
@@ -139,7 +139,7 @@ export default function SalesmanView({
       }
       setOfflineQueue([]);
       localStorage.removeItem('nitt_offline_orders');
-      setSuccessMsg('✅ All offline orders successfully synced to factory!');
+      setSuccessMsg('All offline orders successfully synced to factory!');
       onOrderCreated();
     } catch (e: any) {
       alert('Sync error: ' + e.message);

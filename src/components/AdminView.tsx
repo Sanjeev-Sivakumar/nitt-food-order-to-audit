@@ -60,7 +60,7 @@ export default function AdminView({
     try {
       const res = await fetch(`/api/invoices/${invoiceId}/dispatch`, { method: 'POST' });
       if (!res.ok) throw new Error('Dispatch failed');
-      alert('✅ Dispatch recorded! Finished goods inventory decremented in stock ledger.');
+      alert('Dispatch recorded! Finished goods inventory decremented in stock ledger.');
       onRefresh();
     } catch (e: any) {
       alert(e.message);
@@ -85,7 +85,7 @@ export default function AdminView({
       });
 
       if (!res.ok) throw new Error('Payment recording failed');
-      alert('✅ Payment of ₹' + paymentAmount + ' recorded successfully!');
+      alert('Payment of ₹' + paymentAmount + ' recorded successfully!');
       setShowPaymentModal(false);
       onRefresh();
     } catch (e: any) {
