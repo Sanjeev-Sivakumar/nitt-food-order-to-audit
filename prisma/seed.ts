@@ -167,7 +167,7 @@ export async function seedBenchmarkMasterData() {
     },
   });
 
-  // Finished Goods (Murukku 200 g)
+  // Finished Goods (Murukku 200 g - Benchmark Item)
   const murukku = await prisma.item.create({
     data: {
       code: 'FG-MURUKKU-200G',
@@ -179,6 +179,81 @@ export async function seedBenchmarkMasterData() {
       sellingPrice: 50.0,
       costPrice: 31.54,
       reorderLevel: 100.0,
+    },
+  });
+
+  // Finished Goods 2: Madras Mixture 250 g
+  const mixture = await prisma.item.create({
+    data: {
+      code: 'FG-MIXTURE-250G',
+      name: 'Madras Mixture 250 g',
+      type: 'FINISHED',
+      unit: 'PACKET',
+      hsnCode: '1905',
+      gstRatePct: 5.0,
+      sellingPrice: 65.0,
+      costPrice: 38.0,
+      reorderLevel: 80.0,
+    },
+  });
+
+  // Finished Goods 3: Special Ribbon Pakoda 200 g
+  const pakoda = await prisma.item.create({
+    data: {
+      code: 'FG-PAKODA-200G',
+      name: 'Special Ribbon Pakoda 200 g',
+      type: 'FINISHED',
+      unit: 'PACKET',
+      hsnCode: '1905',
+      gstRatePct: 5.0,
+      sellingPrice: 55.0,
+      costPrice: 33.0,
+      reorderLevel: 60.0,
+    },
+  });
+
+  // Finished Goods 4: Kara Boondi 200 g
+  const boondi = await prisma.item.create({
+    data: {
+      code: 'FG-BOONDI-200G',
+      name: 'Kara Boondi 200 g',
+      type: 'FINISHED',
+      unit: 'PACKET',
+      hsnCode: '1905',
+      gstRatePct: 5.0,
+      sellingPrice: 45.0,
+      costPrice: 28.0,
+      reorderLevel: 50.0,
+    },
+  });
+
+  // Finished Goods 5: Traditional Mysore Pak 250 g
+  const mysorepak = await prisma.item.create({
+    data: {
+      code: 'FG-MYSOREPAK-250G',
+      name: 'Traditional Mysore Pak 250 g',
+      type: 'FINISHED',
+      unit: 'PACKET',
+      hsnCode: '2106',
+      gstRatePct: 5.0,
+      sellingPrice: 90.0,
+      costPrice: 54.0,
+      reorderLevel: 40.0,
+    },
+  });
+
+  // Finished Goods 6: Kerala Banana Chips 200 g
+  const bananachips = await prisma.item.create({
+    data: {
+      code: 'FG-BANANACHIPS-200G',
+      name: 'Kerala Banana Chips 200 g',
+      type: 'FINISHED',
+      unit: 'PACKET',
+      hsnCode: '2008',
+      gstRatePct: 5.0,
+      sellingPrice: 60.0,
+      costPrice: 36.0,
+      reorderLevel: 50.0,
     },
   });
 
@@ -255,6 +330,61 @@ export async function seedBenchmarkMasterData() {
     batchNumber: 'BATCH-OPENING',
     expiryDate: new Date(Date.now() + 60 * 24 * 60 * 60 * 1000),
     notes: 'Initial opening stock: 50 packets @ ₹30.00',
+  });
+
+  await LedgerService.recordMovement({
+    itemId: mixture.id,
+    quantity: 120.0,
+    movementType: 'OPENING_BALANCE',
+    referenceType: 'SEED',
+    unitCost: 38.0,
+    batchNumber: 'BATCH-MIX-01',
+    expiryDate: new Date(Date.now() + 60 * 24 * 60 * 60 * 1000),
+    notes: 'Initial opening stock: 120 packets @ ₹38.00',
+  });
+
+  await LedgerService.recordMovement({
+    itemId: pakoda.id,
+    quantity: 95.0,
+    movementType: 'OPENING_BALANCE',
+    referenceType: 'SEED',
+    unitCost: 33.0,
+    batchNumber: 'BATCH-PAK-01',
+    expiryDate: new Date(Date.now() + 60 * 24 * 60 * 60 * 1000),
+    notes: 'Initial opening stock: 95 packets @ ₹33.00',
+  });
+
+  await LedgerService.recordMovement({
+    itemId: boondi.id,
+    quantity: 110.0,
+    movementType: 'OPENING_BALANCE',
+    referenceType: 'SEED',
+    unitCost: 28.0,
+    batchNumber: 'BATCH-BOON-01',
+    expiryDate: new Date(Date.now() + 60 * 24 * 60 * 60 * 1000),
+    notes: 'Initial opening stock: 110 packets @ ₹28.00',
+  });
+
+  await LedgerService.recordMovement({
+    itemId: mysorepak.id,
+    quantity: 60.0,
+    movementType: 'OPENING_BALANCE',
+    referenceType: 'SEED',
+    unitCost: 54.0,
+    batchNumber: 'BATCH-MYS-01',
+    expiryDate: new Date(Date.now() + 45 * 24 * 60 * 60 * 1000),
+    notes: 'Initial opening stock: 60 packets @ ₹54.00',
+  });
+
+  await LedgerService.recordMovement({
+    itemId: bananachips.id,
+    quantity: 75.0,
+    movementType: 'OPENING_BALANCE',
+    referenceType: 'SEED',
+    unitCost: 36.0,
+    batchNumber: 'BATCH-BAN-01',
+    expiryDate: new Date(Date.now() + 60 * 24 * 60 * 60 * 1000),
+    notes: 'Initial opening stock: 75 packets @ ₹36.00',
   });
 
   console.log('--- Seeding Analytics Metrics into MySQL ---');
@@ -458,7 +588,7 @@ export async function seedBenchmarkMasterData() {
   return {
     users: { salesmanA, salesmanB, admin, supervisor, auditor, owner },
     customers: { retailerA, distributorB, customerC, customerD, customerE },
-    items: { flour, oil, spice, pouch, carton, murukku },
+    items: { flour, oil, spice, pouch, carton, murukku, mixture, pakoda, boondi, mysorepak, bananachips },
     bom,
   };
 }
