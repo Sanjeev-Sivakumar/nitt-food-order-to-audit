@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Sparkles, Send, Bot, User, Loader2, ArrowUpRight } from 'lucide-react';
+import { Sparkles, Send, Bot, Loader2 } from 'lucide-react';
 
 export default function AIAssistantWidget() {
   const [prompt, setPrompt] = useState<string>('');
@@ -45,37 +45,40 @@ export default function AIAssistantWidget() {
   };
 
   return (
-    <div className="flex flex-col justify-between rounded-3xl border border-[#222733] bg-[#13161b] p-6 shadow-xl text-white">
+    <div className="flex flex-col justify-between rounded-3xl border border-[#dedad2] bg-[#ffffff] p-6 shadow-sm text-black font-normal">
       {/* Top Header */}
       <div>
-        <div className="flex items-center justify-between pb-3">
-          <div className="flex items-center space-x-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-600/20 text-indigo-400">
-              <Sparkles className="h-4 w-4 text-indigo-400" />
+        <div className="flex items-center justify-between pb-3 border-b border-[#ece8df]">
+          <div className="flex items-center space-x-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-100 text-black border border-slate-300">
+              <Sparkles className="h-4 w-4" />
             </div>
-            <h3 className="text-base font-bold text-white">How can I help you?</h3>
+            <div>
+              <h3 className="text-base font-medium text-black">How can I help you?</h3>
+              <span className="text-xs text-slate-600">Gemini 2.0 AI Operations Assistant</span>
+            </div>
           </div>
-          <span className="rounded-full bg-indigo-500/10 px-2.5 py-0.5 text-[10px] font-bold text-indigo-400 border border-indigo-500/20">
-            Gemini 2.0 AI
+          <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-black border border-slate-300">
+            Online Intelligence
           </span>
         </div>
 
         {/* Status Pills */}
-        <div className="grid grid-cols-2 gap-3 pt-2">
-          <div className="rounded-2xl border border-[#222733] bg-[#181c23] p-3">
-            <span className="text-[10px] font-medium text-slate-400">Spending Trends</span>
-            <div className="mt-1 flex items-center space-x-1.5">
-              <span className="text-sm font-black text-white">7</span>
-              <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-400">
+        <div className="grid grid-cols-2 gap-3 pt-3">
+          <div className="rounded-2xl border border-[#dedad2] bg-[#fbf9f5] p-3.5">
+            <span className="text-xs font-medium text-slate-700">Spending Trends</span>
+            <div className="mt-1 flex items-center space-x-2">
+              <span className="text-base font-semibold text-black">7</span>
+              <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-900 border border-amber-300">
                 Stable
               </span>
             </div>
           </div>
-          <div className="rounded-2xl border border-[#222733] bg-[#181c23] p-3">
-            <span className="text-[10px] font-medium text-slate-400">Customer Payments</span>
-            <div className="mt-1 flex items-center space-x-1.5">
-              <span className="text-sm font-black text-white">₹4,000</span>
-              <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-400">
+          <div className="rounded-2xl border border-[#dedad2] bg-[#fbf9f5] p-3.5">
+            <span className="text-xs font-medium text-slate-700">Customer Payments</span>
+            <div className="mt-1 flex items-center space-x-2">
+              <span className="text-base font-semibold text-black">₹4,000</span>
+              <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-900 border border-emerald-300">
                 Processed
               </span>
             </div>
@@ -83,22 +86,22 @@ export default function AIAssistantWidget() {
         </div>
 
         {/* Chat / Summary Area */}
-        <div className="mt-4 max-h-44 overflow-y-auto space-y-2 pr-1 text-xs">
+        <div className="mt-4 max-h-48 overflow-y-auto space-y-2.5 pr-1 text-sm">
           {messages.slice(-2).map((msg, idx) => (
             <div
               key={idx}
-              className={`rounded-2xl p-3 ${
+              className={`rounded-2xl p-3.5 ${
                 msg.role === 'ai'
-                  ? 'bg-[#181c23] text-slate-300 border border-[#222733]'
-                  : 'bg-indigo-600/20 text-indigo-200 border border-indigo-500/30'
+                  ? 'bg-[#fbf9f5] text-black border border-[#dedad2]'
+                  : 'bg-black text-white'
               }`}
             >
               <p className="whitespace-pre-line leading-relaxed">{msg.text}</p>
             </div>
           ))}
           {isLoading && (
-            <div className="flex items-center space-x-2 text-slate-400">
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-indigo-400" />
+            <div className="flex items-center space-x-2 text-slate-700 text-xs">
+              <Loader2 className="h-4 w-4 animate-spin text-black" />
               <span>Gemini is analyzing factory transactions...</span>
             </div>
           )}
@@ -107,7 +110,7 @@ export default function AIAssistantWidget() {
 
       {/* Quick Prompts */}
       <div className="mt-4">
-        <div className="flex flex-wrap gap-1.5 pb-3">
+        <div className="flex flex-wrap gap-2 pb-3">
           {[
             'When will cooking oil run out?',
             'Explain Murukku ₹31.54 cost breakdown',
@@ -116,7 +119,7 @@ export default function AIAssistantWidget() {
             <button
               key={i}
               onClick={() => handleSend(qp)}
-              className="rounded-full border border-[#222733] bg-[#181c23] px-2.5 py-1 text-[10px] font-medium text-slate-400 hover:border-slate-600 hover:text-white"
+              className="rounded-full border border-[#dedad2] bg-[#fbf9f5] px-3 py-1.5 text-xs font-medium text-black hover:border-black hover:bg-white transition"
             >
               {qp}
             </button>
@@ -131,14 +134,14 @@ export default function AIAssistantWidget() {
             onChange={(e) => setPrompt(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSend()}
             placeholder="Ask anything about factory finances, stock, or tax..."
-            className="w-full rounded-2xl border border-[#222733] bg-[#181c23] py-2.5 pl-4 pr-11 text-xs text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+            className="w-full rounded-2xl border border-[#dedad2] bg-[#fbf9f5] py-3 pl-4 pr-12 text-sm text-black placeholder-slate-500 focus:border-black focus:outline-none"
           />
           <button
             onClick={() => handleSend()}
             disabled={isLoading || !prompt.trim()}
-            className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-xl bg-indigo-600 text-white transition hover:bg-indigo-500 disabled:opacity-40"
+            className="absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-xl bg-black text-white transition hover:bg-slate-800 disabled:opacity-40"
           >
-            <Send className="h-3.5 w-3.5" />
+            <Send className="h-4 w-4" />
           </button>
         </div>
       </div>

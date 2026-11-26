@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { Lock } from 'lucide-react';
 import Sidebar from '@/components/Sidebar';
 import TopHeader from '@/components/TopHeader';
+import LoginPage from '@/components/LoginPage';
 import OverviewDashboard from '@/components/OverviewDashboard';
 import SalesmanView from '@/components/SalesmanView';
 import ProductionView from '@/components/ProductionView';
@@ -13,6 +14,13 @@ import MLDashboardView from '@/components/MLDashboardView';
 import { UserRole, checkPermission } from '@/lib/rbac';
 
 export default function Home() {
+  const [currentUser, setCurrentUser] = useState<{
+    id: string;
+    name: string;
+    email: string;
+    role: UserRole;
+  } | null>(null);
+
   const [activeRole, setActiveRole] = useState<UserRole>('OWNER');
   const [currentTab, setCurrentTab] = useState<string>('overview');
   const [masterData, setMasterData] = useState<{
@@ -26,6 +34,18 @@ export default function Home() {
   const [invoices, setInvoices] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
+
+  // Check saved session on mount
+  useEffect(() => {
+    const savedUser = localStorage.getItem('nitt_auth_user');
+    if (savedUser) {
+      try {
+        const parsed = JSON.parse(savedUser);
+        setCurrentUser(parsed);
+        handleRoleChange(parsed.role);
+      } catch (e) {}
+    }
+  }, []);
 
   const loadData = async () => {
     try {
@@ -48,6 +68,17 @@ export default function Home() {
   useEffect(() => {
     loadData();
   }, []);
+
+  const handleLoginSuccess = (user: { id: string; name: string; email: string; role: UserRole }) => {
+    setCurrentUser(user);
+    localStorage.setItem('nitt_auth_user', JSON.stringify(user));
+    handleRoleChange(user.role);
+  };
+
+  const handleLogout = () => {
+    setCurrentUser(null);
+    localStorage.removeItem('nitt_auth_user');
+  };
 
   const handleRoleChange = (newRole: UserRole) => {
     setActiveRole(newRole);
@@ -123,8 +154,19 @@ export default function Home() {
     ml: 'ML Analytics - Predictive Intelligence',
   };
 
+  // If user is not logged in, show the RBAC Login / Signup Page
+  if (!currentUser) {
+    return <LoginPage onLoginSuccess={handleLoginSuccess} />;
+  }
+
   return (
-    <div className="min-h-screen bg-[#0b0d10] text-slate-100 antialiased">
+    <div className="relative min-h-screen bg-[#faf8f5] text-black font-normal antialiased">
+      {/* Background image.jpg with low opacity */}
+      <div
+        className="fixed inset-0 z-0 pointer-events-none bg-cover bg-center bg-no-repeat opacity-[0.06] grayscale"
+        style={{ backgroundImage: `url('/image.jpg')` }}
+      />
+
       {/* Left Vertical Icon Sidebar */}
       <Sidebar
         currentTab={currentTab}
@@ -136,7 +178,7 @@ export default function Home() {
       />
 
       {/* Main Content Area */}
-      <div className="ml-16 flex min-h-screen flex-col">
+      <div className="relative z-10 ml-16 flex min-h-screen flex-col">
         {/* Top Header */}
         <TopHeader
           activeRole={activeRole}
@@ -145,28 +187,30 @@ export default function Home() {
           onRunBenchmark={handleRunBenchmarkScenario}
           onResetBenchmark={handleResetBenchmark}
           isProcessing={isProcessing}
+          currentUser={currentUser}
+          onLogout={handleLogout}
         />
 
         {/* Page Content */}
         <main className="flex-1 p-8">
           {loading ? (
-            <div className="flex h-96 items-center justify-center text-xs font-semibold text-slate-400">
+            <div className="flex h-96 items-center justify-center text-sm font-medium text-slate-700">
               Connecting to MySQL 8.0 & loading factory data...
             </div>
           ) : !isTabAllowed() ? (
-            <div className="mx-auto mt-16 max-w-lg rounded-3xl border border-rose-500/30 bg-[#12151b] p-8 text-center shadow-2xl">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-500/10 text-rose-400 border border-rose-500/20">
-                <Lock className="h-6 w-6 text-rose-500" />
+            <div className="mx-auto mt-16 max-w-lg rounded-3xl border border-rose-300 bg-white p-8 text-center shadow-lg">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-100 text-rose-800 border border-rose-200">
+                <Lock className="h-6 w-6 text-rose-700" />
               </div>
-              <h2 className="mt-4 text-lg font-bold text-white">Access Restricted (RBAC Policy)</h2>
-              <p className="mt-2 text-xs text-slate-400">
-                Your role <strong className="text-white">'{activeRole}'</strong> is not permitted to access this
+              <h2 className="mt-4 text-xl font-medium text-black">Access Restricted (RBAC Policy)</h2>
+              <p className="mt-2 text-sm text-slate-700 font-normal">
+                Your role <strong className="text-black font-medium">'{activeRole}'</strong> does not have permission to access this
                 workspace. Role-Based Access Control is strictly enforced in this system.
               </p>
               <div className="mt-6 flex justify-center">
                 <button
                   onClick={() => handleRoleChange('OWNER')}
-                  className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow hover:bg-indigo-500"
+                  className="rounded-xl bg-black px-5 py-2.5 text-sm font-medium text-white shadow hover:bg-slate-800"
                 >
                   Switch to Owner (Full Access)
                 </button>

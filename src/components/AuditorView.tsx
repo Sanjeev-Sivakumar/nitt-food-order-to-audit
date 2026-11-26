@@ -67,18 +67,18 @@ export default function AuditorView() {
   };
 
   return (
-    <div className="space-y-6 pb-20 text-slate-100">
-      {/* Top Banner (Dark Theme) */}
-      <div className="flex flex-col justify-between rounded-3xl border border-[#222733] bg-[#12151b] p-6 shadow-xl sm:flex-row sm:items-center">
+    <div className="space-y-6 pb-20 text-black">
+      {/* Top Banner (Warm White Theme) */}
+      <div className="flex flex-col justify-between rounded-3xl border border-[#dedad2] bg-white p-6 shadow-sm sm:flex-row sm:items-center">
         <div>
           <div className="flex items-center space-x-2">
-            <ShieldCheck className="h-4 w-4 text-emerald-400" />
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <ShieldCheck className="h-4 w-4 text-emerald-700" />
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-600">
               Read-Only Financial & Audit Workspace
             </span>
           </div>
-          <h2 className="mt-1 text-xl font-bold text-white">Monthly Auditor & GST Reports</h2>
-          <p className="text-xs text-slate-400">
+          <h2 className="mt-2 text-xl font-bold text-black">Monthly Auditor & GST Reports</h2>
+          <p className="mt-1 text-sm font-normal text-slate-600">
             Export-ready registers, GSTR-1 outward supplies, immutable stock ledger, and Tally ERP sync.
           </p>
         </div>
@@ -87,7 +87,7 @@ export default function AuditorView() {
         <div className="mt-4 flex flex-wrap gap-2 sm:mt-0">
           <button
             onClick={handleDownloadTallyXML}
-            className="inline-flex items-center space-x-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow hover:bg-emerald-500"
+            className="inline-flex items-center space-x-2 rounded-xl bg-black px-4 py-2 text-xs font-semibold text-white shadow hover:bg-slate-800 transition"
           >
             <Download className="h-3.5 w-3.5" />
             <span>Export Tally XML (Vouchers)</span>
@@ -95,8 +95,8 @@ export default function AuditorView() {
         </div>
       </div>
 
-      {/* Report Tabs (Dark Theme) */}
-      <div className="flex border-b border-[#222733] bg-[#12151b] px-4 rounded-2xl shadow-xl overflow-x-auto">
+      {/* Report Tabs (Warm White Theme) */}
+      <div className="flex border-b border-[#dedad2] bg-white px-4 rounded-2xl shadow-sm overflow-x-auto">
         {[
           { key: 'sales', label: 'Sales Register' },
           { key: 'gstr1', label: 'GSTR-1 Outward Summary' },
@@ -109,8 +109,8 @@ export default function AuditorView() {
             onClick={() => setActiveTab(tab.key as any)}
             className={`border-b-2 py-3 px-4 text-xs font-semibold whitespace-nowrap transition ${
               activeTab === tab.key
-                ? 'border-indigo-500 text-white font-bold'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
+                ? 'border-black text-black font-bold'
+                : 'border-transparent text-slate-600 hover:text-black'
             }`}
           >
             {tab.label}
@@ -119,9 +119,9 @@ export default function AuditorView() {
       </div>
 
       {/* Tab Content as Excel-Style Sheets */}
-      <div className="rounded-3xl border border-[#222733] bg-[#12151b] p-6 shadow-xl">
+      <div className="rounded-3xl border border-[#dedad2] bg-white p-6 shadow-sm">
         {loading ? (
-          <div className="py-12 text-center text-xs font-semibold text-slate-400">
+          <div className="py-12 text-center text-xs font-semibold text-slate-500">
             Loading audit records from database...
           </div>
         ) : (
@@ -129,8 +129,8 @@ export default function AuditorView() {
             {/* 1. Sales Register */}
             {activeTab === 'sales' && salesData && (
               <div>
-                <div className="flex items-center justify-between pb-4 border-b border-[#222733]">
-                  <h3 className="text-sm font-bold text-white">
+                <div className="flex items-center justify-between pb-4 border-b border-[#dedad2]">
+                  <h3 className="text-base font-bold text-black">
                     Sales Register (GST Outward Supplies Table)
                   </h3>
                   <button
@@ -149,7 +149,7 @@ export default function AuditorView() {
                         }))
                       )
                     }
-                    className="inline-flex items-center space-x-1.5 rounded-lg border border-[#2b3240] bg-[#181c24] px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-[#232834]"
+                    className="inline-flex items-center space-x-1.5 rounded-lg border border-[#dedad2] bg-[#faf8f5] px-3 py-1.5 text-xs font-medium text-black hover:bg-[#f0ede6] transition"
                   >
                     <Download className="h-3.5 w-3.5" />
                     <span>Download CSV Sheet</span>
@@ -157,44 +157,44 @@ export default function AuditorView() {
                 </div>
 
                 <div className="mt-4 overflow-x-auto">
-                  <table className="w-full text-left text-xs">
+                  <table className="w-full text-left text-sm">
                     <thead>
-                      <tr className="border-b border-[#222733] text-slate-400">
-                        <th className="py-2.5 px-3">Invoice #</th>
-                        <th className="py-2.5 px-3">Date</th>
-                        <th className="py-2.5 px-3">Customer & GSTIN</th>
-                        <th className="py-2.5 px-3">Place of Supply</th>
-                        <th className="py-2.5 px-3 text-right">Taxable Value</th>
-                        <th className="py-2.5 px-3 text-right">CGST</th>
-                        <th className="py-2.5 px-3 text-right">SGST</th>
-                        <th className="py-2.5 px-3 text-right">IGST</th>
-                        <th className="py-2.5 px-3 text-right">Invoice Total</th>
+                      <tr className="border-b border-[#dedad2] text-slate-600 bg-[#faf8f5]">
+                        <th className="py-3 px-3 font-semibold text-black">Invoice #</th>
+                        <th className="py-3 px-3 font-semibold text-black">Date</th>
+                        <th className="py-3 px-3 font-semibold text-black">Customer & GSTIN</th>
+                        <th className="py-3 px-3 font-semibold text-black">Place of Supply</th>
+                        <th className="py-3 px-3 text-right font-semibold text-black">Taxable Value</th>
+                        <th className="py-3 px-3 text-right font-semibold text-black">CGST</th>
+                        <th className="py-3 px-3 text-right font-semibold text-black">SGST</th>
+                        <th className="py-3 px-3 text-right font-semibold text-black">IGST</th>
+                        <th className="py-3 px-3 text-right font-semibold text-black">Invoice Total</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#222733]">
+                    <tbody className="divide-y divide-[#dedad2]">
                       {salesData.invoices.map((inv: any) => (
-                        <tr key={inv.id} className="hover:bg-[#181c24]/50 transition">
-                          <td className="py-3 px-3 font-semibold text-white">{inv.invoiceNumber}</td>
-                          <td className="py-3 px-3 text-slate-400">
+                        <tr key={inv.id} className="hover:bg-[#faf8f5] transition">
+                          <td className="py-3 px-3 font-semibold text-black">{inv.invoiceNumber}</td>
+                          <td className="py-3 px-3 text-slate-600 font-normal">
                             {new Date(inv.invoiceDate).toLocaleDateString('en-IN')}
                           </td>
                           <td className="py-3 px-3">
-                            <span className="font-semibold text-white">{inv.customer.name}</span>
-                            <p className="text-[10px] text-slate-500">{inv.customer.gstin || 'Unregistered'}</p>
+                            <span className="font-semibold text-black">{inv.customer.name}</span>
+                            <p className="text-xs text-slate-500 font-normal">{inv.customer.gstin || 'Unregistered'}</p>
                           </td>
-                          <td className="py-3 px-3 text-slate-300">{inv.placeOfSupply}</td>
-                          <td className="py-3 px-3 text-right text-slate-200">₹{inv.taxableValue.toFixed(2)}</td>
-                          <td className="py-3 px-3 text-right text-slate-400">₹{inv.cgstAmount.toFixed(2)}</td>
-                          <td className="py-3 px-3 text-right text-slate-400">₹{inv.sgstAmount.toFixed(2)}</td>
-                          <td className="py-3 px-3 text-right text-slate-400">₹{inv.igstAmount.toFixed(2)}</td>
-                          <td className="py-3 px-3 text-right font-bold text-emerald-400">
+                          <td className="py-3 px-3 text-slate-700 font-normal">{inv.placeOfSupply}</td>
+                          <td className="py-3 px-3 text-right text-slate-800">₹{inv.taxableValue.toFixed(2)}</td>
+                          <td className="py-3 px-3 text-right text-slate-600">₹{inv.cgstAmount.toFixed(2)}</td>
+                          <td className="py-3 px-3 text-right text-slate-600">₹{inv.sgstAmount.toFixed(2)}</td>
+                          <td className="py-3 px-3 text-right text-slate-600">₹{inv.igstAmount.toFixed(2)}</td>
+                          <td className="py-3 px-3 text-right font-bold text-black">
                             ₹{inv.totalAmount.toFixed(2)}
                           </td>
                         </tr>
                       ))}
                     </tbody>
                     <tfoot>
-                      <tr className="border-t-2 border-[#222733] font-bold text-white">
+                      <tr className="border-t-2 border-[#dedad2] font-bold text-black bg-[#faf8f5]">
                         <td colSpan={4} className="py-3 px-3">
                           Total Register Summary:
                         </td>
@@ -202,7 +202,7 @@ export default function AuditorView() {
                         <td className="py-3 px-3 text-right">₹{salesData.summary.totalCgst.toFixed(2)}</td>
                         <td className="py-3 px-3 text-right">₹{salesData.summary.totalSgst.toFixed(2)}</td>
                         <td className="py-3 px-3 text-right">₹{salesData.summary.totalIgst.toFixed(2)}</td>
-                        <td className="py-3 px-3 text-right text-emerald-400">
+                        <td className="py-3 px-3 text-right text-black font-extrabold">
                           ₹{salesData.summary.grandTotal.toFixed(2)}
                         </td>
                       </tr>
@@ -215,42 +215,42 @@ export default function AuditorView() {
             {/* 2. GSTR-1 Outward Summary */}
             {activeTab === 'gstr1' && (
               <div>
-                <h3 className="text-sm font-bold text-white pb-4 border-b border-[#222733]">
+                <h3 className="text-base font-bold text-black pb-4 border-b border-[#dedad2]">
                   GSTR-1 Table 4A: B2B Taxable Outward Supplies
                 </h3>
                 <div className="mt-4 overflow-x-auto">
-                  <table className="w-full text-left text-xs">
+                  <table className="w-full text-left text-sm">
                     <thead>
-                      <tr className="border-b border-[#222733] text-slate-400">
-                        <th className="py-2.5 px-3">Receiver GSTIN</th>
-                        <th className="py-2.5 px-3">Customer Name</th>
-                        <th className="py-2.5 px-3">Invoice No</th>
-                        <th className="py-2.5 px-3">Invoice Date</th>
-                        <th className="py-2.5 px-3 text-right">Invoice Value</th>
-                        <th className="py-2.5 px-3">POS</th>
-                        <th className="py-2.5 px-3 text-right">Rate</th>
-                        <th className="py-2.5 px-3 text-right">Taxable</th>
-                        <th className="py-2.5 px-3 text-right">Central Tax</th>
-                        <th className="py-2.5 px-3 text-right">State Tax</th>
-                        <th className="py-2.5 px-3 text-right">Integrated Tax</th>
+                      <tr className="border-b border-[#dedad2] text-slate-600 bg-[#faf8f5]">
+                        <th className="py-3 px-3 font-semibold text-black">Receiver GSTIN</th>
+                        <th className="py-3 px-3 font-semibold text-black">Customer Name</th>
+                        <th className="py-3 px-3 font-semibold text-black">Invoice No</th>
+                        <th className="py-3 px-3 font-semibold text-black">Invoice Date</th>
+                        <th className="py-3 px-3 text-right font-semibold text-black">Invoice Value</th>
+                        <th className="py-3 px-3 font-semibold text-black">POS</th>
+                        <th className="py-3 px-3 text-right font-semibold text-black">Rate</th>
+                        <th className="py-3 px-3 text-right font-semibold text-black">Taxable</th>
+                        <th className="py-3 px-3 text-right font-semibold text-black">Central Tax</th>
+                        <th className="py-3 px-3 text-right font-semibold text-black">State Tax</th>
+                        <th className="py-3 px-3 text-right font-semibold text-black">Integrated Tax</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#222733]">
+                    <tbody className="divide-y divide-[#dedad2]">
                       {gstr1Data.map((row, idx) => (
-                        <tr key={idx} className="hover:bg-[#181c24]/50 transition">
-                          <td className="py-3 px-3 font-mono text-slate-300">{row.gstin}</td>
-                          <td className="py-3 px-3 text-white font-medium">{row.customerName}</td>
-                          <td className="py-3 px-3 font-semibold text-white">{row.invoiceNumber}</td>
-                          <td className="py-3 px-3 text-slate-400">{row.invoiceDate}</td>
-                          <td className="py-3 px-3 text-right font-bold text-emerald-400">
+                        <tr key={idx} className="hover:bg-[#faf8f5] transition">
+                          <td className="py-3 px-3 font-mono text-slate-700 text-xs">{row.gstin}</td>
+                          <td className="py-3 px-3 text-black font-medium">{row.customerName}</td>
+                          <td className="py-3 px-3 font-semibold text-black">{row.invoiceNumber}</td>
+                          <td className="py-3 px-3 text-slate-600 font-normal">{row.invoiceDate}</td>
+                          <td className="py-3 px-3 text-right font-bold text-black">
                             ₹{row.invoiceValue.toFixed(2)}
                           </td>
-                          <td className="py-3 px-3 text-slate-300">{row.placeOfSupply}</td>
-                          <td className="py-3 px-3 text-right text-slate-400">{row.ratePct}%</td>
-                          <td className="py-3 px-3 text-right text-slate-200">₹{row.taxableValue.toFixed(2)}</td>
-                          <td className="py-3 px-3 text-right text-slate-400">₹{row.cgst.toFixed(2)}</td>
-                          <td className="py-3 px-3 text-right text-slate-400">₹{row.sgst.toFixed(2)}</td>
-                          <td className="py-3 px-3 text-right text-slate-400">₹{row.igst.toFixed(2)}</td>
+                          <td className="py-3 px-3 text-slate-700 font-normal">{row.placeOfSupply}</td>
+                          <td className="py-3 px-3 text-right text-slate-700">{row.ratePct}%</td>
+                          <td className="py-3 px-3 text-right text-slate-800">₹{row.taxableValue.toFixed(2)}</td>
+                          <td className="py-3 px-3 text-right text-slate-600">₹{row.cgst.toFixed(2)}</td>
+                          <td className="py-3 px-3 text-right text-slate-600">₹{row.sgst.toFixed(2)}</td>
+                          <td className="py-3 px-3 text-right text-slate-600">₹{row.igst.toFixed(2)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -264,52 +264,52 @@ export default function AuditorView() {
               <div className="space-y-8">
                 {/* Current Balances with Integrated ML Runout Prediction */}
                 <div>
-                  <h3 className="text-sm font-bold text-white pb-3 border-b border-[#222733]">
+                  <h3 className="text-base font-bold text-black pb-3 border-b border-[#dedad2]">
                     Current Inventory Balances & ML Days-to-Stockout Predictor
                   </h3>
                   <div className="mt-4 overflow-x-auto">
-                    <table className="w-full text-left text-xs">
+                    <table className="w-full text-left text-sm">
                       <thead>
-                        <tr className="border-b border-[#222733] text-slate-400">
-                          <th className="py-2.5 px-3">Item Code</th>
-                          <th className="py-2.5 px-3">Name</th>
-                          <th className="py-2.5 px-3">Type</th>
-                          <th className="py-2.5 px-3 text-right">Current Stock</th>
-                          <th className="py-2.5 px-3 text-right">Valuation Rate</th>
-                          <th className="py-2.5 px-3 text-right">Total Stock Value</th>
-                          <th className="py-2.5 px-3 text-center">ML Days-to-Stockout</th>
+                        <tr className="border-b border-[#dedad2] text-slate-600 bg-[#faf8f5]">
+                          <th className="py-3 px-3 font-semibold text-black">Item Code</th>
+                          <th className="py-3 px-3 font-semibold text-black">Name</th>
+                          <th className="py-3 px-3 font-semibold text-black">Type</th>
+                          <th className="py-3 px-3 text-right font-semibold text-black">Current Stock</th>
+                          <th className="py-3 px-3 text-right font-semibold text-black">Valuation Rate</th>
+                          <th className="py-3 px-3 text-right font-semibold text-black">Total Stock Value</th>
+                          <th className="py-3 px-3 text-center font-semibold text-black">ML Days-to-Stockout</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#222733]">
+                      <tbody className="divide-y divide-[#dedad2]">
                         {stockData.summary.map((it: any) => {
                           const pred = stockoutData.find((so: any) => so.itemId === it.id);
                           return (
-                            <tr key={it.id} className="hover:bg-[#181c24]/50 transition">
-                              <td className="py-3 px-3 font-mono text-slate-400">{it.code}</td>
-                              <td className="py-3 px-3 font-semibold text-white">{it.name}</td>
-                              <td className="py-3 px-3 text-slate-400">{it.type}</td>
-                              <td className="py-3 px-3 text-right font-bold text-white">
+                            <tr key={it.id} className="hover:bg-[#faf8f5] transition">
+                              <td className="py-3 px-3 font-mono text-slate-600 text-xs">{it.code}</td>
+                              <td className="py-3 px-3 font-semibold text-black">{it.name}</td>
+                              <td className="py-3 px-3 text-slate-600 font-normal">{it.type}</td>
+                              <td className="py-3 px-3 text-right font-bold text-black">
                                 {it.currentStock} {it.unit}
                               </td>
-                              <td className="py-3 px-3 text-right text-slate-300">₹{it.costPrice.toFixed(2)}</td>
-                              <td className="py-3 px-3 text-right font-bold text-emerald-400">
+                              <td className="py-3 px-3 text-right text-slate-700">₹{it.costPrice.toFixed(2)}</td>
+                              <td className="py-3 px-3 text-right font-bold text-black">
                                 ₹{it.stockValue.toFixed(2)}
                               </td>
                               <td className="py-3 px-3 text-center">
                                 {pred ? (
                                   <span
-                                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold border ${
+                                    className={`rounded-full px-2.5 py-1 text-xs font-semibold border ${
                                       pred.urgency === 'CRITICAL'
-                                        ? 'bg-rose-500/20 text-rose-400 border-rose-500/30'
+                                        ? 'bg-rose-50 text-rose-700 border-rose-200'
                                         : pred.urgency === 'WARNING'
-                                        ? 'bg-amber-500/20 text-amber-400 border-amber-500/30'
-                                        : 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
+                                        ? 'bg-amber-50 text-amber-700 border-amber-200'
+                                        : 'bg-emerald-50 text-emerald-700 border-emerald-200'
                                     }`}
                                   >
                                     {pred.daysToStockout} Days Left
                                   </span>
                                 ) : (
-                                  <span className="text-slate-500">Calculating...</span>
+                                  <span className="text-slate-500 text-xs">Calculating...</span>
                                 )}
                               </td>
                             </tr>
@@ -322,49 +322,49 @@ export default function AuditorView() {
 
                 {/* Immutable Ledger Drilldown */}
                 <div>
-                  <h3 className="text-sm font-bold text-white pb-3 border-b border-[#222733]">
+                  <h3 className="text-base font-bold text-black pb-3 border-b border-[#dedad2]">
                     Immutable Stock Movement Ledger (Audit Trail of Every Event)
                   </h3>
                   <div className="mt-4 overflow-x-auto max-h-80">
-                    <table className="w-full text-left text-xs">
-                      <thead className="sticky top-0 bg-[#181c24] border-b border-[#222733] text-slate-400">
+                    <table className="w-full text-left text-sm">
+                      <thead className="sticky top-0 bg-[#faf8f5] border-b border-[#dedad2] text-slate-600">
                         <tr>
-                          <th className="py-2.5 px-3">Timestamp</th>
-                          <th className="py-2.5 px-3">Item Name</th>
-                          <th className="py-2.5 px-3">Batch Number (FEFO)</th>
-                          <th className="py-2.5 px-3">Movement Type</th>
-                          <th className="py-2.5 px-3 text-right">Change Quantity</th>
-                          <th className="py-2.5 px-3 text-right">Balance After</th>
-                          <th className="py-2.5 px-3">Source Document Reference</th>
+                          <th className="py-3 px-3 font-semibold text-black">Timestamp</th>
+                          <th className="py-3 px-3 font-semibold text-black">Item Name</th>
+                          <th className="py-3 px-3 font-semibold text-black">Batch Number (FEFO)</th>
+                          <th className="py-3 px-3 font-semibold text-black">Movement Type</th>
+                          <th className="py-3 px-3 text-right font-semibold text-black">Change Quantity</th>
+                          <th className="py-3 px-3 text-right font-semibold text-black">Balance After</th>
+                          <th className="py-3 px-3 font-semibold text-black">Source Document Reference</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#222733]">
+                      <tbody className="divide-y divide-[#dedad2]">
                         {stockData.ledger.map((mov: any) => (
-                          <tr key={mov.id} className="hover:bg-[#181c24]/50 transition">
-                            <td className="py-2.5 px-3 text-slate-400">
+                          <tr key={mov.id} className="hover:bg-[#faf8f5] transition">
+                            <td className="py-2.5 px-3 text-slate-600 text-xs">
                               {new Date(mov.timestamp).toLocaleTimeString([], {
                                 hour: '2-digit',
                                 minute: '2-digit',
                               })}
                             </td>
-                            <td className="py-2.5 px-3 font-medium text-white">{mov.item.name}</td>
-                            <td className="py-2.5 px-3 font-mono text-slate-400 text-[11px]">
+                            <td className="py-2.5 px-3 font-medium text-black">{mov.item.name}</td>
+                            <td className="py-2.5 px-3 font-mono text-slate-600 text-xs">
                               {mov.batchNumber || '-'}
                             </td>
                             <td className="py-2.5 px-3">
-                              <span className="rounded bg-[#181c24] px-2 py-0.5 text-[10px] font-bold text-slate-300 border border-[#2b3240]">
+                              <span className="rounded bg-[#faf8f5] px-2 py-0.5 text-xs font-semibold text-black border border-[#dedad2]">
                                 {mov.movementType}
                               </span>
                             </td>
-                            <td className="py-2.5 px-3 text-right font-bold">
-                              <span className={mov.quantity > 0 ? 'text-emerald-400' : 'text-rose-400'}>
+                            <td className="py-2.5 px-3 text-right font-semibold">
+                              <span className={mov.quantity > 0 ? 'text-emerald-700' : 'text-rose-700'}>
                                 {mov.quantity > 0 ? `+${mov.quantity}` : mov.quantity} {mov.unit}
                               </span>
                             </td>
-                            <td className="py-2.5 px-3 text-right font-bold text-white">
+                            <td className="py-2.5 px-3 text-right font-bold text-black">
                               {mov.balanceAfter} {mov.unit}
                             </td>
-                            <td className="py-2.5 px-3 text-slate-400 font-mono text-[11px]">
+                            <td className="py-2.5 px-3 text-slate-600 font-mono text-xs">
                               {mov.referenceType}: {mov.referenceId || '-'}
                             </td>
                           </tr>
@@ -379,46 +379,46 @@ export default function AuditorView() {
             {/* 4. Production Variance Report */}
             {activeTab === 'variance' && (
               <div className="space-y-4">
-                <h3 className="text-sm font-bold text-white pb-3 border-b border-[#222733]">
+                <h3 className="text-base font-bold text-black pb-3 border-b border-[#dedad2]">
                   Production Variance & Batch Execution Sheet
                 </h3>
                 {varianceData.map((run) => (
-                  <div key={run.id} className="rounded-2xl border border-[#222733] bg-[#181c24] p-4 text-xs">
-                    <div className="flex justify-between border-b border-[#222733] pb-2">
+                  <div key={run.id} className="rounded-2xl border border-[#dedad2] bg-[#faf8f5] p-4 text-sm">
+                    <div className="flex justify-between border-b border-[#dedad2] pb-2">
                       <div>
-                        <span className="font-bold text-white text-sm">{run.runNumber}</span>
-                        <span className="ml-2 font-mono text-slate-400">Batch: {run.batchNumber}</span>
+                        <span className="font-bold text-black text-sm">{run.runNumber}</span>
+                        <span className="ml-2 font-mono text-slate-600 text-xs">Batch: {run.batchNumber}</span>
                       </div>
                       <div>
-                        <span className="text-slate-400">Yield: </span>
-                        <span className={`font-bold ${run.isYieldFlagged ? 'text-rose-400' : 'text-emerald-400'}`}>
+                        <span className="text-slate-600 text-xs">Yield: </span>
+                        <span className={`font-bold ${run.isYieldFlagged ? 'text-rose-700' : 'text-emerald-700'}`}>
                           {run.actualOutputQty} pkts (Variance: {run.yieldVariancePct}%)
                         </span>
                       </div>
                     </div>
 
                     <div className="mt-3 overflow-x-auto">
-                      <table className="w-full text-left text-xs">
+                      <table className="w-full text-left text-sm">
                         <thead>
-                          <tr className="text-slate-400 border-b border-[#222733]">
-                            <th className="py-1">Raw Ingredient</th>
-                            <th className="py-1 text-right">Standard BOM</th>
-                            <th className="py-1 text-right">Actual Issued</th>
-                            <th className="py-1 text-right">Consumption Variance %</th>
+                          <tr className="text-slate-600 border-b border-[#dedad2]">
+                            <th className="py-2 font-semibold text-black">Raw Ingredient</th>
+                            <th className="py-2 text-right font-semibold text-black">Standard BOM</th>
+                            <th className="py-2 text-right font-semibold text-black">Actual Issued</th>
+                            <th className="py-2 text-right font-semibold text-black">Consumption Variance %</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#222733]">
+                        <tbody className="divide-y divide-[#dedad2]">
                           {run.actualItems.map((act: any) => (
                             <tr key={act.id}>
-                              <td className="py-1.5 font-medium text-white">{act.rawItem.name}</td>
-                              <td className="py-1.5 text-right text-slate-400">
+                              <td className="py-2 font-medium text-black">{act.rawItem.name}</td>
+                              <td className="py-2 text-right text-slate-600">
                                 {act.standardQty} {act.unit}
                               </td>
-                              <td className="py-1.5 text-right font-bold text-white">
+                              <td className="py-2 text-right font-bold text-black">
                                 {act.actualQty} {act.unit}
                               </td>
-                              <td className="py-1.5 text-right font-bold">
-                                <span className={act.isConsumptionFlagged ? 'text-rose-400' : 'text-slate-300'}>
+                              <td className="py-2 text-right font-semibold">
+                                <span className={act.isConsumptionFlagged ? 'text-rose-700' : 'text-slate-800'}>
                                   {act.variancePct > 0 ? `+${act.variancePct}%` : `${act.variancePct}%`}
                                 </span>
                               </td>
@@ -435,30 +435,30 @@ export default function AuditorView() {
             {/* 5. Receivables Ageing */}
             {activeTab === 'receivables' && (
               <div>
-                <h3 className="text-sm font-bold text-white pb-4 border-b border-[#222733]">
+                <h3 className="text-base font-bold text-black pb-4 border-b border-[#dedad2]">
                   Accounts Receivable & Customer Ageing Breakdown
                 </h3>
                 <div className="mt-4 overflow-x-auto">
-                  <table className="w-full text-left text-xs">
+                  <table className="w-full text-left text-sm">
                     <thead>
-                      <tr className="border-b border-[#222733] text-slate-400">
-                        <th className="py-2.5 px-3">Customer Name</th>
-                        <th className="py-2.5 px-3">State / Region</th>
-                        <th className="py-2.5 px-3 text-right">0 - 30 Days</th>
-                        <th className="py-2.5 px-3 text-right">31 - 60 Days</th>
-                        <th className="py-2.5 px-3 text-right">60+ Days</th>
-                        <th className="py-2.5 px-3 text-right">Total Outstanding</th>
+                      <tr className="border-b border-[#dedad2] text-slate-600 bg-[#faf8f5]">
+                        <th className="py-3 px-3 font-semibold text-black">Customer Name</th>
+                        <th className="py-3 px-3 font-semibold text-black">State / Region</th>
+                        <th className="py-3 px-3 text-right font-semibold text-black">0 - 30 Days</th>
+                        <th className="py-3 px-3 text-right font-semibold text-black">31 - 60 Days</th>
+                        <th className="py-3 px-3 text-right font-semibold text-black">60+ Days</th>
+                        <th className="py-3 px-3 text-right font-semibold text-black">Total Outstanding</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#222733]">
+                    <tbody className="divide-y divide-[#dedad2]">
                       {receivablesData.map((c) => (
-                        <tr key={c.customerId} className="hover:bg-[#181c24]/50 transition">
-                          <td className="py-3 px-3 font-semibold text-white">{c.customerName}</td>
-                          <td className="py-3 px-3 text-slate-400">{c.stateName}</td>
-                          <td className="py-3 px-3 text-right text-slate-300">₹{c.bucket0to30.toFixed(2)}</td>
-                          <td className="py-3 px-3 text-right text-slate-400">₹{c.bucket31to60.toFixed(2)}</td>
-                          <td className="py-3 px-3 text-right text-slate-400">₹{c.bucket60Plus.toFixed(2)}</td>
-                          <td className="py-3 px-3 text-right font-bold text-rose-400">
+                        <tr key={c.customerId} className="hover:bg-[#faf8f5] transition">
+                          <td className="py-3 px-3 font-semibold text-black">{c.customerName}</td>
+                          <td className="py-3 px-3 text-slate-600 font-normal">{c.stateName}</td>
+                          <td className="py-3 px-3 text-right text-slate-800">₹{c.bucket0to30.toFixed(2)}</td>
+                          <td className="py-3 px-3 text-right text-slate-600">₹{c.bucket31to60.toFixed(2)}</td>
+                          <td className="py-3 px-3 text-right text-slate-600">₹{c.bucket60Plus.toFixed(2)}</td>
+                          <td className="py-3 px-3 text-right font-bold text-rose-700">
                             ₹{c.totalDue.toFixed(2)}
                           </td>
                         </tr>

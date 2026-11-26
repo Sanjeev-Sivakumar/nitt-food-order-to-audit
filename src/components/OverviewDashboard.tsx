@@ -26,8 +26,6 @@ import {
   Activity,
   Bot,
   Loader2,
-  Target,
-  Sparkles,
 } from 'lucide-react';
 import AIAssistantWidget from './AIAssistantWidget';
 
@@ -96,9 +94,9 @@ export default function OverviewDashboard({
 
   if (isLoading || !analyticsData) {
     return (
-      <div className="flex h-96 flex-col items-center justify-center space-y-3 text-slate-400">
-        <Loader2 className="h-7 w-7 animate-spin text-indigo-500" />
-        <span className="text-xs font-semibold">
+      <div className="flex h-96 flex-col items-center justify-center space-y-3 text-slate-700">
+        <Loader2 className="h-7 w-7 animate-spin text-black" />
+        <span className="text-sm font-medium">
           Querying analytics metrics and stock ledger from MySQL 8.0...
         </span>
       </div>
@@ -148,39 +146,36 @@ export default function OverviewDashboard({
 
   // Semi-circle gauge calculations (180 degree arc)
   const gaugePercent = Math.min(100, Math.max(0, gauge.achievedPct || 82));
-  const arcRadius = 65;
-  const arcLength = Math.PI * arcRadius; // ~204.2
-  const arcOffset = arcLength * (1 - gaugePercent / 100);
 
   return (
-    <div className="space-y-6 pb-20 text-slate-100">
+    <div className="space-y-6 pb-20 text-black font-normal">
       {/* 1. Header Filter & Summary Banner */}
-      <div className="rounded-3xl border border-[#222733] bg-[#12151b] p-6 shadow-xl">
+      <div className="rounded-3xl border border-[#dedad2] bg-[#ffffff] p-6 shadow-sm">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
           <div>
-            <div className="flex items-center space-x-2 text-indigo-400">
-              <Activity className="h-4 w-4" />
-              <span className="text-[10px] font-bold uppercase tracking-wider">
+            <div className="flex items-center space-x-2 text-slate-800">
+              <Activity className="h-4 w-4 text-slate-700" />
+              <span className="text-xs font-semibold uppercase tracking-wider text-slate-800">
                 Operational Intelligence • MySQL Live
               </span>
             </div>
-            <h1 className="mt-1 text-2xl font-bold text-white tracking-tight">Analytics</h1>
-            <p className="mt-0.5 text-xs text-slate-400">
+            <h1 className="mt-1 text-2xl font-medium text-black tracking-tight">Analytics</h1>
+            <p className="mt-0.5 text-sm text-slate-700 font-normal">
               Executive business intelligence, factory operations, workflow automation, and real-time food manufacturing KPIs.
             </p>
           </div>
 
           {/* Top Filter Bar Controls */}
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center space-x-1.5 rounded-xl border border-[#222733] bg-[#181c24] px-3 py-1.5 text-xs text-slate-300">
-              <Calendar className="h-3.5 w-3.5 text-slate-400" />
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex items-center space-x-1.5 rounded-xl border border-[#dedad2] bg-[#fbf9f5] px-3.5 py-2 text-xs font-medium text-black">
+              <Calendar className="h-4 w-4 text-slate-600" />
               <span>Jan 1 - Mar 6, 2026</span>
             </div>
 
             <select
               value={selectedRoute}
               onChange={(e) => setSelectedRoute(e.target.value)}
-              className="rounded-xl border border-[#222733] bg-[#181c24] px-3 py-1.5 text-xs text-slate-300 focus:outline-none focus:border-indigo-500"
+              className="rounded-xl border border-[#dedad2] bg-[#fbf9f5] px-3.5 py-2 text-xs font-medium text-black focus:outline-none focus:border-black cursor-pointer"
             >
               <option>All Sales Routes</option>
               <option>Route A: Chennai Metropolitan</option>
@@ -191,7 +186,7 @@ export default function OverviewDashboard({
             <select
               value={selectedChannel}
               onChange={(e) => setSelectedChannel(e.target.value)}
-              className="rounded-xl border border-[#222733] bg-[#181c24] px-3 py-1.5 text-xs text-slate-300 focus:outline-none focus:border-indigo-500"
+              className="rounded-xl border border-[#dedad2] bg-[#fbf9f5] px-3.5 py-2 text-xs font-medium text-black focus:outline-none focus:border-black cursor-pointer"
             >
               <option>All Channels</option>
               <option>Field Sales Mobile</option>
@@ -201,9 +196,9 @@ export default function OverviewDashboard({
 
             <button
               onClick={handleExportCSV}
-              className="inline-flex items-center space-x-1.5 rounded-xl bg-orange-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow hover:bg-orange-500 transition"
+              className="inline-flex items-center space-x-1.5 rounded-xl bg-black px-4 py-2 text-xs font-medium text-white shadow-sm hover:bg-slate-800 transition"
             >
-              <Download className="h-3.5 w-3.5" />
+              <Download className="h-4 w-4" />
               <span>Export</span>
             </button>
           </div>
@@ -212,90 +207,90 @@ export default function OverviewDashboard({
 
       {/* 2. Top 4 Metric KPI Cards */}
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-3xl border border-[#222733] bg-[#12151b] p-5 shadow-xl">
-          <span className="text-xs font-semibold text-slate-400">Total Revenue</span>
-          <div className="mt-2 text-2xl font-bold text-white tracking-tight">
+        <div className="rounded-3xl border border-[#dedad2] bg-[#ffffff] p-5 shadow-sm">
+          <span className="text-sm font-medium text-slate-700">Total Revenue</span>
+          <div className="mt-2 text-2xl sm:text-3xl font-medium text-black tracking-tight">
             ₹{Number(kpis.totalRevenue).toLocaleString()}
           </div>
           <div className="mt-2 flex items-center justify-between text-xs">
-            <span className="inline-flex items-center space-x-1 font-semibold text-emerald-400">
-              <TrendingUp className="h-3 w-3" />
+            <span className="inline-flex items-center space-x-1 font-semibold text-emerald-800">
+              <TrendingUp className="h-3.5 w-3.5 text-emerald-700" />
               <span>+{kpis.totalRevenueTrend}%</span>
             </span>
-            <span className="text-slate-500 text-[11px]">vs last 30 days</span>
+            <span className="text-slate-600 text-xs">vs last 30 days</span>
           </div>
         </div>
 
-        <div className="rounded-3xl border border-[#222733] bg-[#12151b] p-5 shadow-xl">
-          <span className="text-xs font-semibold text-slate-400">Factory Production Volume</span>
-          <div className="mt-2 text-2xl font-bold text-white tracking-tight">
+        <div className="rounded-3xl border border-[#dedad2] bg-[#ffffff] p-5 shadow-sm">
+          <span className="text-sm font-medium text-slate-700">Factory Production Volume</span>
+          <div className="mt-2 text-2xl sm:text-3xl font-medium text-black tracking-tight">
             {(kpis.productionVolume / 1000).toFixed(1)}K {kpis.productionVolumeUnit}
           </div>
           <div className="mt-2 flex items-center justify-between text-xs">
-            <span className="inline-flex items-center space-x-1 font-semibold text-emerald-400">
-              <TrendingUp className="h-3 w-3" />
+            <span className="inline-flex items-center space-x-1 font-semibold text-emerald-800">
+              <TrendingUp className="h-3.5 w-3.5 text-emerald-700" />
               <span>+{kpis.productionVolumeTrend}%</span>
             </span>
-            <span className="text-slate-500 text-[11px]">vs last 30 days</span>
+            <span className="text-slate-600 text-xs">vs last 30 days</span>
           </div>
         </div>
 
-        <div className="rounded-3xl border border-[#222733] bg-[#12151b] p-5 shadow-xl">
-          <span className="text-xs font-semibold text-slate-400">BOM Conversion Rate</span>
-          <div className="mt-2 text-2xl font-bold text-white tracking-tight">
+        <div className="rounded-3xl border border-[#dedad2] bg-[#ffffff] p-5 shadow-sm">
+          <span className="text-sm font-medium text-slate-700">BOM Conversion Rate</span>
+          <div className="mt-2 text-2xl sm:text-3xl font-medium text-black tracking-tight">
             {kpis.conversionRate}%
           </div>
           <div className="mt-2 flex items-center justify-between text-xs">
-            <span className="inline-flex items-center space-x-1 font-semibold text-emerald-400">
-              <TrendingUp className="h-3 w-3" />
+            <span className="inline-flex items-center space-x-1 font-semibold text-emerald-800">
+              <TrendingUp className="h-3.5 w-3.5 text-emerald-700" />
               <span>+{kpis.conversionRateTrend}%</span>
             </span>
-            <span className="text-slate-500 text-[11px]">vs last 30 days</span>
+            <span className="text-slate-600 text-xs">vs last 30 days</span>
           </div>
         </div>
 
-        <div className="rounded-3xl border border-[#222733] bg-[#12151b] p-5 shadow-xl">
-          <span className="text-xs font-semibold text-slate-400">Tasks Automated</span>
-          <div className="mt-2 text-2xl font-bold text-white tracking-tight">
+        <div className="rounded-3xl border border-[#dedad2] bg-[#ffffff] p-5 shadow-sm">
+          <span className="text-sm font-medium text-slate-700">Tasks Automated</span>
+          <div className="mt-2 text-2xl sm:text-3xl font-medium text-black tracking-tight">
             {(kpis.tasksAutomated / 1000).toFixed(1)}K
           </div>
           <div className="mt-2 flex items-center justify-between text-xs">
-            <span className="inline-flex items-center space-x-1 font-semibold text-emerald-400">
-              <TrendingUp className="h-3 w-3" />
+            <span className="inline-flex items-center space-x-1 font-semibold text-emerald-800">
+              <TrendingUp className="h-3.5 w-3.5 text-emerald-700" />
               <span>+{kpis.tasksAutomatedTrend}%</span>
             </span>
-            <span className="text-slate-500 text-[11px]">vs last 30 days</span>
+            <span className="text-slate-600 text-xs">vs last 30 days</span>
           </div>
         </div>
       </div>
 
       {/* 3. Executive Revenue Inflow (2/3) + Real-Time Calendar (1/3) */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="rounded-3xl border border-[#222733] bg-[#12151b] p-6 shadow-xl lg:col-span-2">
+        <div className="rounded-3xl border border-[#dedad2] bg-[#ffffff] p-6 shadow-sm lg:col-span-2">
           <div className="flex flex-col justify-between sm:flex-row sm:items-center">
             <div>
-              <span className="text-xs font-semibold text-slate-400">Sales Inflow & Revenue Trend</span>
+              <span className="text-sm font-medium text-slate-700">Sales Inflow & Revenue Trend</span>
               <div className="mt-1 flex items-baseline space-x-3">
-                <span className="text-3xl font-bold tracking-tight text-white">
+                <span className="text-3xl font-medium tracking-tight text-black">
                   ₹{Number(kpis.totalRevenue).toLocaleString()}
                 </span>
-                <span className="inline-flex items-center space-x-1 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-xs font-semibold text-emerald-400 border border-emerald-500/30">
-                  <TrendingUp className="h-3 w-3" />
+                <span className="inline-flex items-center space-x-1 rounded-full border border-emerald-300 bg-emerald-50 px-3 py-0.5 text-xs font-medium text-emerald-900">
+                  <TrendingUp className="h-3 w-3 text-emerald-700" />
                   <span>+8.3% vs previous {period.toLowerCase()}</span>
                 </span>
               </div>
             </div>
 
             {/* Time Filter Pills: Weekly / Monthly / Yearly */}
-            <div className="mt-4 flex rounded-full border border-[#222733] bg-[#181c23] p-1 sm:mt-0">
+            <div className="mt-4 flex rounded-full border border-[#dedad2] bg-[#fbf9f5] p-1 sm:mt-0">
               {(['Weekly', 'Monthly', 'Yearly'] as const).map((p) => (
                 <button
                   key={p}
                   onClick={() => setPeriod(p)}
-                  className={`rounded-full px-3.5 py-1 text-xs font-semibold transition ${
+                  className={`rounded-full px-4 py-1.5 text-xs font-medium transition ${
                     period === p
-                      ? 'bg-white text-black shadow-md'
-                      : 'text-slate-400 hover:text-white'
+                      ? 'bg-black text-white shadow-sm'
+                      : 'text-slate-700 hover:text-black'
                   }`}
                 >
                   {p}
@@ -304,32 +299,32 @@ export default function OverviewDashboard({
             </div>
           </div>
 
-          {/* Interactive Recharts Bar Chart with Dynamic X & Y Axes */}
+          {/* Interactive Recharts Bar Chart with High Contrast */}
           <div className="mt-6 h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={activeBarData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                 <XAxis
                   dataKey="name"
-                  axisLine={false}
+                  axisLine={{ stroke: '#dedad2' }}
                   tickLine={false}
-                  tick={{ fill: '#94a3b8', fontSize: 11, fontWeight: 500 }}
+                  tick={{ fill: '#000000', fontSize: 12, fontWeight: 500 }}
                 />
                 <YAxis
-                  axisLine={false}
+                  axisLine={{ stroke: '#dedad2' }}
                   tickLine={false}
-                  tick={{ fill: '#94a3b8', fontSize: 10 }}
+                  tick={{ fill: '#000000', fontSize: 11, fontWeight: 500 }}
                   domain={yAxisDomain}
                   tickFormatter={formatYAxis}
                 />
                 <Tooltip
-                  cursor={{ fill: 'rgba(255, 255, 255, 0.04)' }}
+                  cursor={{ fill: 'rgba(0, 0, 0, 0.04)' }}
                   content={({ active, payload }) => {
                     if (active && payload && payload.length) {
                       const item = payload[0].payload;
                       return (
-                        <div className="rounded-xl border border-slate-700 bg-slate-900/95 p-3 text-xs shadow-2xl backdrop-blur">
-                          <p className="font-bold text-white">{item.name} ({period})</p>
-                          <p className="text-indigo-400 font-bold mt-1">
+                        <div className="rounded-xl border border-[#dedad2] bg-white p-3 text-xs shadow-xl">
+                          <p className="font-semibold text-black">{item.name} ({period})</p>
+                          <p className="text-black font-medium mt-1">
                             Revenue: ₹{Number(item.revenue).toLocaleString()}
                           </p>
                         </div>
@@ -346,8 +341,8 @@ export default function OverviewDashboard({
                   {activeBarData.map((entry: any, index: number) => (
                     <Cell
                       key={`bar-${index}`}
-                      fill={entry.active ? '#3b82f6' : '#222733'}
-                      className="transition-colors duration-200 hover:fill-indigo-500"
+                      fill={entry.active ? '#0f172a' : '#475569'}
+                      className="transition-colors duration-200 hover:fill-black"
                     />
                   ))}
                 </Bar>
@@ -357,21 +352,21 @@ export default function OverviewDashboard({
         </div>
 
         {/* Dynamic Real-Time Calendar Widget */}
-        <div className="flex flex-col justify-between rounded-3xl border border-[#222733] bg-[#12151b] p-6 shadow-xl">
-          <div className="flex items-center justify-between pb-3 border-b border-[#222733]">
+        <div className="flex flex-col justify-between rounded-3xl border border-[#dedad2] bg-[#ffffff] p-6 shadow-sm">
+          <div className="flex items-center justify-between pb-3 border-b border-[#ece8df]">
             <button
               onClick={handlePrevMonth}
-              className="rounded-lg p-1 text-slate-400 hover:bg-[#181c23] hover:text-white transition"
+              className="rounded-lg p-1.5 text-slate-700 hover:bg-[#f2eee6] hover:text-black transition"
               title="Previous Month"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
-            <span className="text-sm font-bold text-white">
+            <span className="text-sm font-semibold text-black">
               {monthNames[currentMonth]}, {currentYear}
             </span>
             <button
               onClick={handleNextMonth}
-              className="rounded-lg p-1 text-slate-400 hover:bg-[#181c23] hover:text-white transition"
+              className="rounded-lg p-1.5 text-slate-700 hover:bg-[#f2eee6] hover:text-black transition"
               title="Next Month"
             >
               <ChevronRight className="h-4 w-4" />
@@ -379,7 +374,7 @@ export default function OverviewDashboard({
           </div>
 
           <div className="mt-2">
-            <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold text-slate-500">
+            <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-slate-700">
               <span>M</span>
               <span>T</span>
               <span>W</span>
@@ -388,9 +383,9 @@ export default function OverviewDashboard({
               <span>S</span>
               <span>S</span>
             </div>
-            <div className="mt-2 grid grid-cols-7 gap-1 text-center text-xs font-medium text-slate-400">
+            <div className="mt-2 grid grid-cols-7 gap-1 text-center text-xs font-normal text-slate-800">
               {Array.from({ length: mondayOffset }).map((_, i) => (
-                <span key={`empty-${i}`} className="opacity-15">
+                <span key={`empty-${i}`} className="opacity-20 text-slate-400">
                   •
                 </span>
               ))}
@@ -404,10 +399,10 @@ export default function OverviewDashboard({
                 return (
                   <span
                     key={dayNum}
-                    className={`flex h-6 w-6 mx-auto items-center justify-center rounded-lg text-xs transition ${
+                    className={`flex h-7 w-7 mx-auto items-center justify-center rounded-lg text-xs transition ${
                       isCurrentToday
-                        ? 'bg-indigo-600 text-white font-bold shadow-md shadow-indigo-600/40'
-                        : 'hover:bg-[#181c23] text-slate-300'
+                        ? 'bg-black text-white font-medium shadow-md'
+                        : 'hover:bg-[#f5f2eb] text-black'
                     }`}
                   >
                     {dayNum}
@@ -417,19 +412,19 @@ export default function OverviewDashboard({
             </div>
           </div>
 
-          <div className="mt-4 rounded-2xl border border-[#222733] bg-[#181c24] p-3.5 flex items-center justify-between">
+          <div className="mt-4 rounded-2xl border border-[#dedad2] bg-[#fbf9f5] p-3.5 flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-200 text-black border border-slate-300">
                 <Calendar className="h-4 w-4" />
               </div>
               <div>
-                <span className="text-[10px] text-slate-400">Today's Inflow</span>
-                <p className="text-base font-bold text-white">
+                <span className="text-xs text-slate-600 font-normal">Today's Inflow</span>
+                <p className="text-base font-semibold text-black">
                   ₹{Number(totalInvoicedRevenue > 0 ? 4000 : 1434).toLocaleString()}
                 </p>
               </div>
             </div>
-            <span className="text-xs font-semibold text-emerald-400">+12.4%</span>
+            <span className="text-xs font-semibold text-emerald-800">+12.4%</span>
           </div>
         </div>
       </div>
@@ -437,50 +432,50 @@ export default function OverviewDashboard({
       {/* 4. Workflow Performance (Left) + Monthly Revenue Breakdown (Right) */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Workflow Performance Card */}
-        <div className="rounded-3xl border border-[#222733] bg-[#12151b] p-6 shadow-xl flex flex-col justify-between">
+        <div className="rounded-3xl border border-[#dedad2] bg-[#ffffff] p-6 shadow-sm flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between border-b border-[#222733] pb-3">
+            <div className="flex items-center justify-between border-b border-[#ece8df] pb-3">
               <div>
-                <span className="text-xs font-semibold text-slate-400">Workflow Performance</span>
-                <div className="mt-1 text-2xl font-bold text-white">{workflow.overallPct}%</div>
+                <span className="text-sm font-medium text-slate-700">Workflow Performance</span>
+                <div className="mt-1 text-2xl font-medium text-black">{workflow.overallPct}%</div>
               </div>
-              <div className="flex items-center space-x-3 text-xs">
-                <span className="flex items-center space-x-1.5 text-slate-300">
-                  <span className="h-2.5 w-2.5 rounded-full bg-orange-500" />
+              <div className="flex items-center space-x-3 text-xs font-medium">
+                <span className="flex items-center space-x-1.5 text-black">
+                  <span className="h-2.5 w-2.5 rounded-full bg-slate-900" />
                   <span>Successful</span>
                 </span>
-                <span className="flex items-center space-x-1.5 text-slate-300">
-                  <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
+                <span className="flex items-center space-x-1.5 text-black">
+                  <span className="h-2.5 w-2.5 rounded-full bg-slate-500" />
                   <span>In Progress</span>
                 </span>
-                <span className="flex items-center space-x-1.5 text-slate-300">
-                  <span className="h-2.5 w-2.5 rounded-full bg-slate-600" />
+                <span className="flex items-center space-x-1.5 text-black">
+                  <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
                   <span>Failed</span>
                 </span>
               </div>
             </div>
 
             {/* Segmented Progress Bar */}
-            <div className="mt-4 flex h-3.5 w-full overflow-hidden rounded-full bg-[#181c24] border border-[#222733]">
-              <div className="h-full bg-orange-500" style={{ width: `${workflow.successfulPct}%` }} />
-              <div className="h-full bg-amber-400" style={{ width: `${workflow.inProgressPct}%` }} />
-              <div className="h-full bg-slate-700" style={{ width: `${workflow.failedPct}%` }} />
+            <div className="mt-4 flex h-3.5 w-full overflow-hidden rounded-full bg-[#f2eee6] border border-[#dedad2]">
+              <div className="h-full bg-slate-900" style={{ width: `${workflow.successfulPct}%` }} />
+              <div className="h-full bg-slate-500" style={{ width: `${workflow.inProgressPct}%` }} />
+              <div className="h-full bg-slate-300" style={{ width: `${workflow.failedPct}%` }} />
             </div>
 
-            {/* Detailed Workflow Checklists from MySQL */}
+            {/* Detailed Workflow Checklists */}
             <div className="mt-6 space-y-3.5">
               {(workflow.checklists || []).map((c: any, idx: number) => (
-                <div key={idx} className="flex items-center justify-between text-xs border-b border-[#1c212a] pb-2.5 last:border-b-0">
-                  <div className="flex items-center space-x-2.5 text-slate-200">
-                    {idx === 0 && <Bot className="h-4 w-4 text-orange-400" />}
-                    {idx === 1 && <Layers className="h-4 w-4 text-amber-400" />}
-                    {idx === 2 && <CheckCircle2 className="h-4 w-4 text-blue-400" />}
-                    {idx === 3 && <Clock className="h-4 w-4 text-emerald-400" />}
-                    <span className="font-medium">{c.label}</span>
+                <div key={idx} className="flex items-center justify-between text-sm border-b border-[#ece8df] pb-2.5 last:border-b-0">
+                  <div className="flex items-center space-x-2.5 text-black">
+                    {idx === 0 && <Bot className="h-4 w-4 text-slate-700" />}
+                    {idx === 1 && <Layers className="h-4 w-4 text-slate-700" />}
+                    {idx === 2 && <CheckCircle2 className="h-4 w-4 text-slate-700" />}
+                    {idx === 3 && <Clock className="h-4 w-4 text-slate-700" />}
+                    <span className="font-normal text-black">{c.label}</span>
                   </div>
                   <div className="flex items-center space-x-3">
-                    <span className="font-bold text-white">{c.pct}%</span>
-                    <span className={`font-semibold ${c.isPositive ? 'text-emerald-400' : 'text-rose-400'}`}>
+                    <span className="font-medium text-black">{c.pct}%</span>
+                    <span className={`font-medium ${c.isPositive ? 'text-emerald-800' : 'text-rose-800'}`}>
                       {c.change}
                     </span>
                   </div>
@@ -491,24 +486,24 @@ export default function OverviewDashboard({
         </div>
 
         {/* Revenue Breakdown Stacked Bar Chart Card */}
-        <div className="rounded-3xl border border-[#222733] bg-[#12151b] p-6 shadow-xl flex flex-col justify-between">
+        <div className="rounded-3xl border border-[#dedad2] bg-[#ffffff] p-6 shadow-sm flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between border-b border-[#222733] pb-3">
+            <div className="flex items-center justify-between border-b border-[#ece8df] pb-3">
               <div>
-                <span className="text-xs font-semibold text-slate-400">Revenue Breakdown</span>
-                <div className="mt-1 text-2xl font-bold text-white">₹{Number(kpis.totalRevenue).toLocaleString()}</div>
+                <span className="text-sm font-medium text-slate-700">Revenue Breakdown</span>
+                <div className="mt-1 text-2xl font-medium text-black">₹{Number(kpis.totalRevenue).toLocaleString()}</div>
               </div>
-              <div className="flex items-center space-x-3 text-xs">
-                <span className="flex items-center space-x-1.5 text-slate-300">
-                  <span className="h-2 w-2 rounded-full bg-orange-500" />
+              <div className="flex items-center space-x-3 text-xs font-medium">
+                <span className="flex items-center space-x-1.5 text-black">
+                  <span className="h-2.5 w-2.5 rounded-full bg-slate-900" />
                   <span>Products</span>
                 </span>
-                <span className="flex items-center space-x-1.5 text-slate-300">
-                  <span className="h-2 w-2 rounded-full bg-amber-400" />
+                <span className="flex items-center space-x-1.5 text-black">
+                  <span className="h-2.5 w-2.5 rounded-full bg-slate-500" />
                   <span>Raw Materials</span>
                 </span>
-                <span className="flex items-center space-x-1.5 text-slate-300">
-                  <span className="h-2 w-2 rounded-full bg-sky-400" />
+                <span className="flex items-center space-x-1.5 text-black">
+                  <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
                   <span>Overheads</span>
                 </span>
               </div>
@@ -517,27 +512,27 @@ export default function OverviewDashboard({
             <div className="mt-4 h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={monthlyStacked} margin={{ top: 10, right: 0, left: -25, bottom: 0 }}>
-                  <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 10 }} />
-                  <YAxis axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 10 }} />
+                  <XAxis dataKey="month" axisLine={{ stroke: '#dedad2' }} tickLine={false} tick={{ fill: '#000000', fontSize: 11, fontWeight: 500 }} />
+                  <YAxis axisLine={{ stroke: '#dedad2' }} tickLine={false} tick={{ fill: '#000000', fontSize: 11, fontWeight: 500 }} />
                   <Tooltip
-                    cursor={{ fill: 'rgba(255, 255, 255, 0.04)' }}
+                    cursor={{ fill: 'rgba(0, 0, 0, 0.04)' }}
                     content={({ active, payload }) => {
                       if (active && payload && payload.length) {
                         return (
-                          <div className="rounded-xl border border-slate-700 bg-slate-900/95 p-2.5 text-xs shadow-2xl backdrop-blur">
-                            <p className="font-bold text-white mb-1">{payload[0].payload.month}</p>
-                            <p className="text-orange-400 font-semibold">Products: ₹{payload[0].value}</p>
-                            <p className="text-amber-400 font-semibold">Raw Mat: ₹{payload[1].value}</p>
-                            <p className="text-sky-400 font-semibold">Overheads: ₹{payload[2].value}</p>
+                          <div className="rounded-xl border border-[#dedad2] bg-white p-3 text-xs shadow-xl">
+                            <p className="font-semibold text-black mb-1">{payload[0].payload.month}</p>
+                            <p className="text-black">Products: ₹{payload[0].value}</p>
+                            <p className="text-slate-700">Raw Mat: ₹{payload[1].value}</p>
+                            <p className="text-slate-600">Overheads: ₹{payload[2].value}</p>
                           </div>
                         );
                       }
                       return null;
                     }}
                   />
-                  <Bar dataKey="products" stackId="a" fill="#f97316" barSize={16} />
-                  <Bar dataKey="rawMaterials" stackId="a" fill="#fbbf24" barSize={16} />
-                  <Bar dataKey="overheads" stackId="a" fill="#38bdf8" radius={[4, 4, 0, 0]} barSize={16} />
+                  <Bar dataKey="products" stackId="a" fill="#0f172a" barSize={16} />
+                  <Bar dataKey="rawMaterials" stackId="a" fill="#64748b" barSize={16} />
+                  <Bar dataKey="overheads" stackId="a" fill="#cbd5e1" radius={[4, 4, 0, 0]} barSize={16} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -548,36 +543,36 @@ export default function OverviewDashboard({
       {/* 5. Channel Performance (Left) + Revenue Forecast Gauge (Center) + Performing Category (Right) */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Channel Performance Card */}
-        <div className="rounded-3xl border border-[#222733] bg-[#12151b] p-6 shadow-xl flex flex-col justify-between">
-          <div className="border-b border-[#222733] pb-3">
-            <span className="text-xs font-semibold text-slate-400">Channel Performance</span>
-            <div className="mt-1 text-lg font-bold text-white">Sales Inflow Routes</div>
+        <div className="rounded-3xl border border-[#dedad2] bg-[#ffffff] p-6 shadow-sm flex flex-col justify-between">
+          <div className="border-b border-[#ece8df] pb-3">
+            <span className="text-sm font-medium text-slate-700">Channel Performance</span>
+            <div className="mt-1 text-lg font-medium text-black">Sales Inflow Routes</div>
           </div>
 
           <div className="my-auto py-3 space-y-4">
             {(channels || []).map((ch: any, idx: number) => (
               <div key={idx}>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-slate-200">{ch.name}</span>
-                  <span className="font-bold text-orange-400">{ch.label}</span>
+                <div className="flex items-center justify-between text-sm">
+                  <span className="font-normal text-black">{ch.name}</span>
+                  <span className="font-semibold text-black">{ch.label}</span>
                 </div>
-                <div className="mt-1.5 h-2 w-full rounded-full bg-[#181c24] overflow-hidden">
-                  <div className="h-full bg-orange-500 rounded-full" style={{ width: `${ch.ctr}%` }} />
+                <div className="mt-1.5 h-2 w-full rounded-full bg-[#f2eee6] overflow-hidden">
+                  <div className="h-full bg-black rounded-full" style={{ width: `${ch.ctr}%` }} />
                 </div>
               </div>
             ))}
           </div>
 
-          <p className="text-[11px] text-slate-400 border-t border-[#1c212a] pt-3">
+          <p className="text-xs text-slate-600 border-t border-[#ece8df] pt-3">
             Direct field sales through salesman mobile PWA leads overall conversion volume.
           </p>
         </div>
 
         {/* Clean 180-Degree Semi-Circle Speedometer Gauge */}
-        <div className="rounded-3xl border border-[#222733] bg-[#12151b] p-6 shadow-xl flex flex-col justify-between text-center">
-          <div className="border-b border-[#222733] pb-3 text-left">
-            <span className="text-xs font-semibold text-slate-400">Revenue Forecast</span>
-            <div className="mt-1 text-lg font-bold text-white">Target Achievement</div>
+        <div className="rounded-3xl border border-[#dedad2] bg-[#ffffff] p-6 shadow-sm flex flex-col justify-between text-center">
+          <div className="border-b border-[#ece8df] pb-3 text-left">
+            <span className="text-sm font-medium text-slate-700">Revenue Forecast</span>
+            <div className="mt-1 text-lg font-medium text-black">Target Achievement</div>
           </div>
 
           <div className="my-auto py-2 flex flex-col items-center">
@@ -588,7 +583,7 @@ export default function OverviewDashboard({
                 <path
                   d="M 25 100 A 75 75 0 0 1 175 100"
                   fill="none"
-                  stroke="#1c212a"
+                  stroke="#ece8df"
                   strokeWidth="14"
                   strokeLinecap="round"
                 />
@@ -596,7 +591,7 @@ export default function OverviewDashboard({
                 <path
                   d="M 25 100 A 75 75 0 0 1 175 100"
                   fill="none"
-                  stroke="#ea580c"
+                  stroke="#0f172a"
                   strokeWidth="14"
                   strokeDasharray={235.6}
                   strokeDashoffset={235.6 * (1 - gaugePercent / 100)}
@@ -606,35 +601,35 @@ export default function OverviewDashboard({
 
               {/* Text Inside Gauge */}
               <div className="absolute bottom-2 flex flex-col items-center">
-                <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400">
+                <span className="text-xs uppercase font-medium tracking-wider text-slate-700">
                   Revenue Goal
                 </span>
-                <span className="text-2xl font-black text-white tracking-tight">
+                <span className="text-2xl font-medium text-black tracking-tight">
                   ₹{Number(gauge.goal || 82400).toLocaleString()}
                 </span>
-                <span className="mt-0.5 rounded-full bg-orange-500/10 px-2 py-0.5 text-[10px] font-bold text-orange-400 border border-orange-500/20">
+                <span className="mt-0.5 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-black border border-slate-300">
                   {gaugePercent}% Achieved
                 </span>
               </div>
             </div>
 
-            <p className="mt-3 text-xs text-slate-400">{gauge.statusText}</p>
+            <p className="mt-3 text-xs text-slate-700 font-normal">{gauge.statusText}</p>
           </div>
 
-          <div className="flex justify-center space-x-1.5 pt-2 border-t border-[#1c212a]">
-            <div className="h-1.5 w-5 rounded-full bg-orange-500" />
-            <div className="h-1.5 w-1.5 rounded-full bg-slate-700" />
-            <div className="h-1.5 w-1.5 rounded-full bg-slate-700" />
+          <div className="flex justify-center space-x-1.5 pt-2 border-t border-[#ece8df]">
+            <div className="h-1.5 w-5 rounded-full bg-black" />
+            <div className="h-1.5 w-1.5 rounded-full bg-slate-300" />
+            <div className="h-1.5 w-1.5 rounded-full bg-slate-300" />
           </div>
         </div>
 
         {/* Performing Product Categories Card */}
-        <div className="rounded-3xl border border-[#222733] bg-[#12151b] p-6 shadow-xl flex flex-col justify-between">
-          <div className="border-b border-[#222733] pb-3">
-            <span className="text-xs font-semibold text-slate-400">Performing Category</span>
+        <div className="rounded-3xl border border-[#dedad2] bg-[#ffffff] p-6 shadow-sm flex flex-col justify-between">
+          <div className="border-b border-[#ece8df] pb-3">
+            <span className="text-sm font-medium text-slate-700">Performing Category</span>
             <div className="mt-1 flex items-baseline justify-between">
-              <span className="text-lg font-bold text-white">42% Contribution</span>
-              <span className="rounded-md bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-400 border border-emerald-500/20">
+              <span className="text-lg font-medium text-black">42% Contribution</span>
+              <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-black border border-slate-300">
                 Murukku 200g (Lead)
               </span>
             </div>
@@ -643,13 +638,13 @@ export default function OverviewDashboard({
           <div className="my-auto py-3 space-y-4">
             {(categories || []).map((cat: any, idx: number) => (
               <div key={idx}>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-slate-200">{cat.name}</span>
-                  <span className="font-bold text-white">{cat.share}%</span>
+                <div className="flex items-center justify-between text-sm">
+                  <span className="font-normal text-black">{cat.name}</span>
+                  <span className="font-semibold text-black">{cat.share}%</span>
                 </div>
-                <div className="mt-1.5 h-2 w-full rounded-full bg-[#181c24] overflow-hidden">
+                <div className="mt-1.5 h-2 w-full rounded-full bg-[#f2eee6] overflow-hidden">
                   <div
-                    className="h-full bg-orange-500 rounded-full"
+                    className="h-full bg-black rounded-full"
                     style={{ width: `${cat.share}%` }}
                   />
                 </div>
@@ -657,7 +652,7 @@ export default function OverviewDashboard({
             ))}
           </div>
 
-          <p className="text-[11px] text-slate-400 border-t border-[#1c212a] pt-3">
+          <p className="text-xs text-slate-600 border-t border-[#ece8df] pt-3">
             Packaged Murukku 200g drives 42% of total factory order throughput.
           </p>
         </div>
@@ -666,14 +661,14 @@ export default function OverviewDashboard({
       {/* 6. Factory Batch Costing (Left) + Recent GST Invoices (Right) */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Factory Batch Costing Donut */}
-        <div className="rounded-3xl border border-[#222733] bg-[#12151b] p-6 shadow-xl flex flex-col justify-between">
+        <div className="rounded-3xl border border-[#dedad2] bg-[#ffffff] p-6 shadow-sm flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between border-b border-[#222733] pb-3">
+            <div className="flex items-center justify-between border-b border-[#ece8df] pb-3">
               <div>
-                <span className="text-xs font-semibold text-slate-400">Unit Cost & BOM Absorption</span>
-                <h3 className="mt-0.5 text-base font-bold text-white">Factory Batch Costing Breakdown</h3>
+                <span className="text-sm font-medium text-slate-700">Unit Cost & BOM Absorption</span>
+                <h3 className="mt-0.5 text-base font-medium text-black">Factory Batch Costing Breakdown</h3>
               </div>
-              <span className="rounded-full bg-[#181c23] px-3 py-1 text-xs font-semibold text-slate-300 border border-[#222733]">
+              <span className="rounded-full bg-[#fbf9f5] px-3 py-1 text-xs font-medium text-black border border-[#dedad2]">
                 Murukku 200g
               </span>
             </div>
@@ -690,9 +685,12 @@ export default function OverviewDashboard({
                     paddingAngle={4}
                     dataKey="value"
                   >
-                    {(spending || []).map((entry: any, index: number) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} stroke="#12151b" strokeWidth={3} />
-                    ))}
+                    {(spending || []).map((entry: any, index: number) => {
+                      const colors = ['#0f172a', '#334155', '#64748b', '#94a3b8', '#cbd5e1'];
+                      return (
+                        <Cell key={`cell-${index}`} fill={colors[index % colors.length]} stroke="#ffffff" strokeWidth={3} />
+                      );
+                    })}
                   </Pie>
                   <Tooltip
                     content={({ active, payload }) => {
@@ -700,9 +698,9 @@ export default function OverviewDashboard({
                         const data = payload[0].payload;
                         const pct = ((data.value / totalSpending) * 100).toFixed(1);
                         return (
-                          <div className="rounded-xl border border-slate-700 bg-slate-900/95 p-2.5 text-xs text-white shadow-2xl backdrop-blur">
-                            <p className="font-semibold">{data.name}</p>
-                            <p className="font-bold text-indigo-400">
+                          <div className="rounded-xl border border-[#dedad2] bg-white p-3 text-xs shadow-xl text-black">
+                            <p className="font-semibold text-black">{data.name}</p>
+                            <p className="font-medium text-black">
                               ₹{data.value.toLocaleString()} ({pct}%)
                             </p>
                           </div>
@@ -715,50 +713,53 @@ export default function OverviewDashboard({
               </ResponsiveContainer>
 
               <div className="pointer-events-none absolute flex flex-col items-center justify-center text-center">
-                <span className="text-lg font-bold text-white">₹{totalSpending.toLocaleString()}</span>
-                <span className="text-[10px] text-slate-400">Total Run Cost</span>
+                <span className="text-xl font-medium text-black">₹{totalSpending.toLocaleString()}</span>
+                <span className="text-xs text-slate-600">Total Run Cost</span>
               </div>
             </div>
 
-            <div className="mt-2 grid grid-cols-2 gap-2 text-[11px] text-slate-300 border-t border-[#222733] pt-3">
-              {(spending || []).map((s: any, idx: number) => (
-                <div key={idx} className="flex items-center space-x-2">
-                  <div className="h-2 w-2 rounded-full" style={{ backgroundColor: s.color }} />
-                  <span className="truncate">{s.name}</span>
-                </div>
-              ))}
+            <div className="mt-2 grid grid-cols-2 gap-2 text-xs text-black border-t border-[#ece8df] pt-3">
+              {(spending || []).map((s: any, idx: number) => {
+                const colors = ['#0f172a', '#334155', '#64748b', '#94a3b8', '#cbd5e1'];
+                return (
+                  <div key={idx} className="flex items-center space-x-2">
+                    <div className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: colors[idx % colors.length] }} />
+                    <span className="truncate font-normal text-black">{s.name}</span>
+                  </div>
+                );
+              })}
             </div>
           </div>
 
-          <p className="mt-4 text-xs text-slate-400 border-t border-[#1c212a] pt-3">
-            Unit Cost: <strong className="text-white">₹31.54</strong> per packet against selling price <strong className="text-white">₹50.00</strong> (Gross Operating Margin: <strong className="text-emerald-400">36.9%</strong>).
+          <p className="mt-4 text-sm text-slate-700 border-t border-[#ece8df] pt-3">
+            Unit Cost: <strong className="text-black font-semibold">₹31.54</strong> per packet against selling price <strong className="text-black font-semibold">₹50.00</strong> (Gross Operating Margin: <strong className="text-emerald-800 font-semibold">36.9%</strong>).
           </p>
         </div>
 
         {/* Recent GST Invoices & Customer Receivables */}
-        <div className="rounded-3xl border border-[#222733] bg-[#12151b] p-6 shadow-xl flex flex-col justify-between">
+        <div className="rounded-3xl border border-[#dedad2] bg-[#ffffff] p-6 shadow-sm flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between border-b border-[#222733] pb-3">
+            <div className="flex items-center justify-between border-b border-[#ece8df] pb-3">
               <div>
-                <span className="text-xs font-semibold text-slate-400">Receivables & Collections</span>
-                <h3 className="mt-0.5 text-base font-bold text-white">Recent GST Tax Invoices</h3>
+                <span className="text-sm font-medium text-slate-700">Receivables & Collections</span>
+                <h3 className="mt-0.5 text-base font-medium text-black">Recent GST Tax Invoices</h3>
               </div>
               <button
                 onClick={() => onNavigateTab('admin')}
-                className="flex h-8 w-8 items-center justify-center rounded-xl bg-white text-black hover:bg-slate-200 transition"
+                className="flex h-8 w-8 items-center justify-center rounded-xl bg-black text-white hover:bg-slate-800 transition"
                 title="Create Invoice"
               >
                 <Plus className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="mt-4 rounded-2xl border border-[#222733] bg-[#181c24] p-3.5">
+            <div className="mt-4 rounded-2xl border border-[#dedad2] bg-[#fbf9f5] p-3.5">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-400 font-medium">Customer Payment Collection Health</span>
-                <span className="font-bold text-emerald-400">76 / 100</span>
+                <span className="text-slate-700 font-medium">Customer Payment Collection Health</span>
+                <span className="font-semibold text-emerald-800">76 / 100</span>
               </div>
-              <div className="mt-2 h-2 w-full rounded-full bg-[#222733] overflow-hidden">
-                <div className="h-full bg-gradient-to-r from-amber-500 to-emerald-500 w-3/4 rounded-full" />
+              <div className="mt-2 h-2 w-full rounded-full bg-slate-200 overflow-hidden">
+                <div className="h-full bg-slate-800 w-3/4 rounded-full" />
               </div>
             </div>
 
@@ -767,25 +768,25 @@ export default function OverviewDashboard({
                 recentInvoices.slice(0, 3).map((inv: any) => (
                   <div
                     key={inv.id}
-                    className="flex items-center justify-between rounded-xl border border-[#222733] bg-[#181c24] p-3 text-xs"
+                    className="flex items-center justify-between rounded-xl border border-[#dedad2] bg-[#fbf9f5] p-3 text-xs"
                   >
                     <div>
-                      <span className="font-semibold text-white block truncate max-w-[200px]">
+                      <span className="font-medium text-black block truncate max-w-[200px]">
                         {inv.customer?.name}
                       </span>
-                      <p className="text-[10px] text-slate-400 mt-0.5">
+                      <p className="text-xs text-slate-600 mt-0.5">
                         {inv.invoiceNumber} • {new Date(inv.invoiceDate).toLocaleDateString()}
                       </p>
                     </div>
                     <div className="text-right">
-                      <span className="font-bold text-white block">₹{Number(inv.totalAmount).toFixed(2)}</span>
+                      <span className="font-medium text-black block">₹{Number(inv.totalAmount).toFixed(2)}</span>
                       <span
-                        className={`text-[10px] font-bold ${
+                        className={`text-[11px] font-semibold ${
                           inv.status === 'PAID'
-                            ? 'text-emerald-400'
+                            ? 'text-emerald-800'
                             : inv.status === 'PARTIALLY_PAID'
-                            ? 'text-amber-400'
-                            : 'text-rose-400'
+                            ? 'text-amber-800'
+                            : 'text-rose-800'
                         }`}
                       >
                         {inv.status}
@@ -794,7 +795,7 @@ export default function OverviewDashboard({
                   </div>
                 ))
               ) : (
-                <div className="py-8 text-center text-xs text-slate-500">
+                <div className="py-8 text-center text-sm text-slate-600">
                   No invoices generated yet. Click "Run Benchmark Scenario" above to populate live data.
                 </div>
               )}
@@ -803,7 +804,7 @@ export default function OverviewDashboard({
 
           <button
             onClick={() => onNavigateTab('admin')}
-            className="mt-4 inline-flex items-center justify-between text-xs font-semibold text-indigo-400 hover:text-indigo-300 pt-3 border-t border-[#1c212a]"
+            className="mt-4 inline-flex items-center justify-between text-xs font-semibold text-black hover:underline pt-3 border-t border-[#ece8df]"
           >
             <span>View all invoices & record collections in Admin desk</span>
             <ArrowUpRight className="h-4 w-4" />
@@ -811,10 +812,8 @@ export default function OverviewDashboard({
         </div>
       </div>
 
-      {/* 7. Gemini AI Operations Assistant (Full Width / Prominent) */}
-      <div className="rounded-3xl border border-[#222733] bg-[#12151b] p-2 shadow-xl">
-        <AIAssistantWidget />
-      </div>
+      {/* 7. Gemini AI Operations Assistant (Full Width) */}
+      <AIAssistantWidget />
     </div>
   );
 }

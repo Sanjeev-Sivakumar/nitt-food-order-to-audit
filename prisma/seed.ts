@@ -22,22 +22,22 @@ export async function seedBenchmarkMasterData() {
 
   console.log('--- Seeding Users for all Roles ---');
   const salesmanA = await prisma.user.create({
-    data: { name: 'Salesman A (Tamil Nadu)', email: 'salesman.a@factory.com', role: 'SALESMAN' },
+    data: { name: 'Salesman A (Tamil Nadu)', email: 'salesman.a@factory.com', password: 'sales123', role: 'SALESMAN' },
   });
   const salesmanB = await prisma.user.create({
-    data: { name: 'Salesman B (Inter-state)', email: 'salesman.b@factory.com', role: 'SALESMAN' },
+    data: { name: 'Salesman B (Inter-state)', email: 'salesman.b@factory.com', password: 'sales123', role: 'SALESMAN' },
   });
   const admin = await prisma.user.create({
-    data: { name: 'Factory Admin', email: 'admin@factory.com', role: 'ADMIN' },
+    data: { name: 'Factory Admin', email: 'admin@factory.com', password: 'admin123', role: 'ADMIN' },
   });
   const supervisor = await prisma.user.create({
-    data: { name: 'Production Supervisor', email: 'production@factory.com', role: 'PRODUCTION' },
+    data: { name: 'Production Supervisor', email: 'production@factory.com', password: 'prod123', role: 'PRODUCTION' },
   });
   const auditor = await prisma.user.create({
-    data: { name: 'Auditor & Tax Consultant', email: 'auditor@factory.com', role: 'AUDITOR' },
+    data: { name: 'Auditor & Tax Consultant', email: 'auditor@factory.com', password: 'audit123', role: 'AUDITOR' },
   });
   const owner = await prisma.user.create({
-    data: { name: 'Factory Owner', email: 'owner@factory.com', role: 'OWNER' },
+    data: { name: 'Factory Owner', email: 'owner@factory.com', password: 'owner123', role: 'OWNER' },
   });
 
   console.log('--- Seeding Rich Customer Base ---');

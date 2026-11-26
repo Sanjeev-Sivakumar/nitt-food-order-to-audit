@@ -70,20 +70,20 @@ export default function Sidebar({
   ];
 
   return (
-    <aside className="fixed left-0 top-0 z-40 flex h-screen w-16 flex-col items-center justify-between border-r border-[#222733] bg-[#0d0f12] py-5 shadow-2xl">
+    <aside className="fixed left-0 top-0 z-40 flex h-screen w-16 flex-col items-center justify-between border-r border-[#dedad2] bg-[#ffffff] py-5 shadow-sm">
       {/* Top Logo */}
       <div className="flex flex-col items-center space-y-1.5">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-indigo-600 to-blue-500 shadow-md shadow-indigo-600/30">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-black text-white shadow-md">
           <div className="flex space-x-1">
             <div className="h-2 w-2 rounded-full bg-white" />
             <div className="h-2 w-2 rounded-full bg-white/70" />
           </div>
         </div>
-        <span className="text-[8px] font-bold tracking-wider text-slate-500">NITT</span>
+        <span className="text-[9px] font-bold tracking-wider text-slate-800">NITT</span>
       </div>
 
       {/* Center Nav Icons */}
-      <nav className="flex flex-col items-center space-y-2.5">
+      <nav className="flex flex-col items-center space-y-3">
         {navItems.map((item) => {
           const isActive = currentTab === item.id;
           const isAllowed = item.allowed;
@@ -97,48 +97,55 @@ export default function Sidebar({
                 }}
                 className={`relative flex h-10 w-10 items-center justify-center rounded-xl transition-all duration-200 ${
                   isActive
-                    ? 'bg-white text-black shadow-md scale-105'
+                    ? 'bg-black text-white shadow-md scale-105'
                     : isAllowed
-                    ? 'text-slate-400 hover:bg-[#1a1f28] hover:text-white'
-                    : 'text-slate-600 opacity-40 hover:opacity-70 cursor-not-allowed'
+                    ? 'text-slate-600 hover:bg-[#f2eee6] hover:text-black'
+                    : 'text-slate-300 hover:bg-slate-100'
                 }`}
                 title={item.label}
               >
                 <item.icon className="h-4 w-4" />
                 {!isAllowed && (
-                  <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-rose-500/90 text-white">
+                  <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-slate-300 text-slate-700">
                     <Lock className="h-2 w-2" />
                   </span>
                 )}
               </button>
 
-              {/* Tooltip on hover */}
-              <div className="pointer-events-none absolute left-14 top-2 z-50 hidden whitespace-nowrap rounded-md bg-[#181c24] px-2.5 py-1 text-[11px] font-medium text-white shadow-xl group-hover:block border border-[#2b3240]">
+              {/* Tooltip on Hover */}
+              <div className="pointer-events-none absolute left-14 top-1/2 -translate-y-1/2 z-50 hidden rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-white shadow-2xl group-hover:block whitespace-nowrap">
                 {item.label}
-                {!isAllowed && ' (Locked)'}
+                {!isAllowed && (
+                  <span className="block text-[10px] text-rose-300">
+                    Restricted for {activeRole}
+                  </span>
+                )}
               </div>
             </div>
           );
         })}
       </nav>
 
-      {/* Bottom Actions */}
-      <div className="flex flex-col items-center space-y-2.5">
-        <button
-          onClick={onResetBenchmark}
-          disabled={isResetting}
-          title="Reset Database to Section 5 Benchmark"
-          className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 transition hover:bg-[#1a1f28] hover:text-amber-400"
-        >
-          <RotateCcw className={`h-3.5 w-3.5 ${isResetting ? 'animate-spin text-amber-400' : ''}`} />
-        </button>
-
-        <div
-          title={`Active Role: ${activeRole}`}
-          className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#161a22] text-[11px] font-bold text-indigo-400 border border-[#222733]"
-        >
-          {activeRole.slice(0, 2)}
+      {/* Bottom Action: Reset Database */}
+      <div className="flex flex-col items-center space-y-2">
+        <div className="relative group">
+          <button
+            onClick={onResetBenchmark}
+            disabled={isResetting}
+            title="Reset Database to Opening Section 5 Master State"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#dedad2] bg-[#fbf9f5] text-slate-600 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300 transition"
+          >
+            <RotateCcw className={`h-4 w-4 ${isResetting ? 'animate-spin text-rose-600' : ''}`} />
+          </button>
+          <div className="pointer-events-none absolute left-14 top-1/2 -translate-y-1/2 z-50 hidden rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-white shadow-2xl group-hover:block whitespace-nowrap">
+            Reset MySQL to Opening State
+          </div>
         </div>
+
+        {/* Role indicator pill */}
+        <span className="rounded-md border border-[#dedad2] bg-[#fbf9f5] px-1.5 py-0.5 text-[9px] font-bold text-slate-800 uppercase tracking-tighter">
+          {activeRole.slice(0, 2)}
+        </span>
       </div>
     </aside>
   );

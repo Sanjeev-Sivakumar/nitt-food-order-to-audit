@@ -50,62 +50,59 @@ export default function SalesmanView({
   }, [customers]);
 
   const handleQtyChange = (itemId: string, delta: number) => {
-    setQuantities((prev) => {
-      const current = prev[itemId] || 0;
-      const next = Math.max(0, current + delta);
-      return { ...prev, [itemId]: next };
-    });
+    const current = quantities[itemId] || 0;
+    const next = Math.max(0, current + delta);
+    setQuantities({ ...quantities, [itemId]: next });
   };
 
   const calculateTotal = () => {
-    return finishedProducts.reduce((sum, it) => {
-      const qty = quantities[it.id] || 0;
-      return sum + qty * it.sellingPrice;
+    return finishedProducts.reduce((sum, p) => {
+      const q = quantities[p.id] || 0;
+      return sum + q * p.sellingPrice;
     }, 0);
   };
 
   const handlePlaceOrder = async () => {
-    if (!selectedCustomerId) {
-      alert('Please select a retailer or distributor');
-      return;
-    }
-
-    const orderItems = finishedProducts
-      .filter((it) => (quantities[it.id] || 0) > 0)
-      .map((it) => ({
-        itemId: it.id,
-        quantity: quantities[it.id],
-        unitPrice: it.sellingPrice,
+    const orderedItems = Object.entries(quantities)
+      .filter(([_, qty]) => qty > 0)
+      .map(([itemId, quantity]) => ({
+        itemId,
+        quantity,
       }));
 
-    if (orderItems.length === 0) {
-      alert('Please select at least 1 packet to place an order');
+    if (orderedItems.length === 0) {
+      alert('Please select order quantities for at least one snack product.');
       return;
     }
 
-    const payload = {
+    if (!selectedCustomerId) {
+      alert('Please select a retailer or distributor.');
+      return;
+    }
+
+    const orderPayload = {
       customerId: selectedCustomerId,
-      items: orderItems,
-      notes: isOnline ? 'Placed via Field PWA' : 'Placed Offline - Synced',
+      items: orderedItems,
+      notes: 'Captured via Field Sales Portal',
     };
 
-    setIsSubmitting(true);
-
+    // Offline order queue handling
     if (!isOnline) {
-      const newQueue = [...offlineQueue, { ...payload, id: `OFFLINE-${Date.now()}` }];
-      setOfflineQueue(newQueue);
-      localStorage.setItem('nitt_offline_orders', JSON.stringify(newQueue));
-      setSuccessMsg('Order saved locally in offline queue. Will sync when network returns.');
+      const updatedQueue = [...offlineQueue, { ...orderPayload, createdAt: new Date() }];
+      setOfflineQueue(updatedQueue);
+      localStorage.setItem('nitt_offline_orders', JSON.stringify(updatedQueue));
+      setSuccessMsg('Offline mode: Order saved locally on device. Will auto-sync when online.');
       setQuantities({});
-      setIsSubmitting(false);
+      setTimeout(() => setSuccessMsg(''), 4000);
       return;
     }
 
+    setIsSubmitting(true);
     try {
       const res = await fetch('/api/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(orderPayload),
       });
 
       if (!res.ok) throw new Error('Failed to create order');
@@ -145,17 +142,17 @@ export default function SalesmanView({
   };
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 pb-24 text-slate-100">
-      {/* Top Banner (Dark Charcoal) */}
-      <div className="flex flex-col justify-between rounded-3xl border border-[#222733] bg-[#12151b] p-6 shadow-xl sm:flex-row sm:items-center">
+    <div className="mx-auto max-w-4xl space-y-6 pb-28 text-black font-normal">
+      {/* Top Banner */}
+      <div className="flex flex-col justify-between rounded-3xl border border-[#dedad2] bg-[#ffffff] p-6 shadow-sm sm:flex-row sm:items-center">
         <div>
           <div className="flex items-center space-x-2">
-            <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-400 border border-emerald-500/20">
+            <span className="rounded-full border border-slate-300 bg-slate-100 px-3 py-1 text-xs font-medium text-black">
               Field Sales Portal (PWA)
             </span>
           </div>
-          <h2 className="mt-1 text-xl font-bold text-white">Salesman Order Entry Sheet</h2>
-          <p className="text-xs text-slate-400">
+          <h2 className="mt-2 text-2xl font-medium text-black">Salesman Order Entry Sheet</h2>
+          <p className="mt-0.5 text-sm text-slate-700 font-normal">
             Submit orders directly to factory desk without WhatsApp or phone calls.
           </p>
         </div>
@@ -165,13 +162,13 @@ export default function SalesmanView({
           <button
             onClick={() => setIsOnline(!isOnline)}
             title="Click to toggle network state simulation"
-            className={`flex items-center space-x-1.5 rounded-full px-3 py-1.5 text-xs font-semibold border transition ${
+            className={`flex items-center space-x-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium border transition ${
               isOnline
-                ? 'border-emerald-500/30 bg-emerald-950/40 text-emerald-400'
-                : 'border-amber-500/30 bg-amber-950/40 text-amber-400'
+                ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
+                : 'border-amber-300 bg-amber-50 text-amber-900'
             }`}
           >
-            {isOnline ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}
+            {isOnline ? <Wifi className="h-4 w-4" /> : <WifiOff className="h-4 w-4" />}
             <span>{isOnline ? 'Online' : 'Offline Mode'}</span>
           </button>
         </div>
@@ -179,16 +176,16 @@ export default function SalesmanView({
 
       {/* Offline Queue Notification */}
       {offlineQueue.length > 0 && (
-        <div className="flex items-center justify-between rounded-2xl border border-amber-500/30 bg-amber-950/30 p-4 text-xs text-amber-200">
+        <div className="flex items-center justify-between rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 font-normal">
           <div className="flex items-center space-x-2">
-            <Clock className="h-4 w-4 text-amber-400" />
+            <Clock className="h-4 w-4 text-amber-700" />
             <span>{offlineQueue.length} order(s) stored locally on device</span>
           </div>
           {isOnline && (
             <button
               onClick={handleSyncOfflineOrders}
               disabled={isSubmitting}
-              className="rounded-lg bg-amber-500 px-3 py-1 text-xs font-bold text-black shadow hover:bg-amber-400"
+              className="rounded-lg bg-black px-3.5 py-1.5 text-xs font-medium text-white shadow hover:bg-slate-800"
             >
               Sync to Factory Now
             </button>
@@ -197,24 +194,24 @@ export default function SalesmanView({
       )}
 
       {successMsg && (
-        <div className="flex items-center space-x-2 rounded-2xl border border-emerald-500/30 bg-emerald-950/30 p-4 text-xs font-medium text-emerald-300">
-          <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+        <div className="flex items-center space-x-2 rounded-2xl border border-emerald-300 bg-emerald-50 p-4 text-sm font-medium text-emerald-900">
+          <CheckCircle2 className="h-4 w-4 text-emerald-700" />
           <span>{successMsg}</span>
         </div>
       )}
 
       {/* Select Customer Card */}
-      <div className="rounded-3xl border border-[#222733] bg-[#12151b] p-6 shadow-xl">
-        <label className="block text-xs font-semibold text-slate-400">
+      <div className="rounded-3xl border border-[#dedad2] bg-[#ffffff] p-6 shadow-sm">
+        <label className="block text-sm font-medium text-black">
           Select Retailer or Distributor:
         </label>
         <select
           value={selectedCustomerId}
           onChange={(e) => setSelectedCustomerId(e.target.value)}
-          className="mt-2 w-full rounded-xl border border-[#232834] bg-[#181c24] p-3 text-sm font-medium text-white focus:border-indigo-500 focus:outline-none cursor-pointer"
+          className="mt-2 w-full rounded-xl border border-[#dedad2] bg-[#fbf9f5] p-3 text-sm font-medium text-black focus:border-black focus:outline-none cursor-pointer"
         >
           {customers.map((c) => (
-            <option key={c.id} value={c.id} className="bg-slate-900 text-white">
+            <option key={c.id} value={c.id} className="bg-white text-black">
               {c.name} ({c.stateName} - {c.type}) • Code: {c.code}
             </option>
           ))}
@@ -222,50 +219,50 @@ export default function SalesmanView({
       </div>
 
       {/* Products Catalog as Excel-Style Order Table */}
-      <div className="rounded-3xl border border-[#222733] bg-[#12151b] p-6 shadow-xl">
-        <h3 className="text-sm font-bold text-white border-b border-[#222733] pb-3">
+      <div className="rounded-3xl border border-[#dedad2] bg-[#ffffff] p-6 shadow-sm">
+        <h3 className="text-base font-medium text-black border-b border-[#ece8df] pb-3">
           Product Catalog & Order Stepper
         </h3>
 
         <div className="mt-4 overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-[#222733] text-slate-400">
-                <th className="py-2.5 px-3">Product Description</th>
-                <th className="py-2.5 px-3">HSN Code</th>
-                <th className="py-2.5 px-3 text-right">Factory Stock</th>
-                <th className="py-2.5 px-3 text-right">Unit Price</th>
-                <th className="py-2.5 px-3 text-center">Order Quantity</th>
-                <th className="py-2.5 px-3 text-right">Line Total</th>
+              <tr className="border-b border-[#ece8df] text-slate-700 font-medium">
+                <th className="py-3 px-3">Product Description</th>
+                <th className="py-3 px-3">HSN Code</th>
+                <th className="py-3 px-3 text-right">Factory Stock</th>
+                <th className="py-3 px-3 text-right">Unit Price</th>
+                <th className="py-3 px-3 text-center">Order Quantity</th>
+                <th className="py-3 px-3 text-right">Line Total</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#222733]">
+            <tbody className="divide-y divide-[#ece8df]">
               {finishedProducts.map((p) => {
                 const qty = quantities[p.id] || 0;
                 const lineTotal = qty * p.sellingPrice;
 
                 return (
-                  <tr key={p.id} className="hover:bg-[#181c24]/50 transition">
-                    <td className="py-3 px-3">
-                      <span className="font-semibold text-white">{p.name}</span>
-                      <p className="text-[10px] text-slate-500">GST 5% included</p>
+                  <tr key={p.id} className="hover:bg-[#fbf9f5] transition">
+                    <td className="py-3.5 px-3">
+                      <span className="font-medium text-black block">{p.name}</span>
+                      <p className="text-xs text-slate-600">GST 5% included</p>
                     </td>
-                    <td className="py-3 px-3 font-mono text-slate-400">{p.hsnCode}</td>
-                    <td className="py-3 px-3 text-right font-medium text-slate-300">
+                    <td className="py-3.5 px-3 font-mono text-slate-700">{p.hsnCode}</td>
+                    <td className="py-3.5 px-3 text-right font-medium text-slate-800">
                       {p.currentStock} pkts
                     </td>
-                    <td className="py-3 px-3 text-right font-semibold text-emerald-400">
+                    <td className="py-3.5 px-3 text-right font-semibold text-black">
                       ₹{p.sellingPrice.toFixed(2)}
                     </td>
 
                     {/* Stepper Controls */}
-                    <td className="py-3 px-3">
+                    <td className="py-3.5 px-3">
                       <div className="flex items-center justify-center space-x-2">
                         <button
                           onClick={() => handleQtyChange(p.id, -10)}
-                          className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#2b3240] bg-[#181c24] text-slate-300 hover:bg-[#232834]"
+                          className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#dedad2] bg-[#fbf9f5] text-black hover:bg-slate-200 transition"
                         >
-                          <Minus className="h-3.5 w-3.5" />
+                          <Minus className="h-4 w-4" />
                         </button>
                         <input
                           type="number"
@@ -276,18 +273,18 @@ export default function SalesmanView({
                               [p.id]: Math.max(0, parseInt(e.target.value) || 0),
                             })
                           }
-                          className="h-7 w-16 rounded-lg border border-[#2b3240] bg-[#181c24] text-center text-xs font-bold text-white focus:outline-none focus:border-indigo-500"
+                          className="h-8 w-20 rounded-lg border border-[#dedad2] bg-white text-center text-sm font-semibold text-black focus:outline-none focus:border-black"
                         />
                         <button
                           onClick={() => handleQtyChange(p.id, 10)}
-                          className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#2b3240] bg-[#181c24] text-slate-300 hover:bg-[#232834]"
+                          className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#dedad2] bg-[#fbf9f5] text-black hover:bg-slate-200 transition"
                         >
-                          <Plus className="h-3.5 w-3.5" />
+                          <Plus className="h-4 w-4" />
                         </button>
                       </div>
                     </td>
 
-                    <td className="py-3 px-3 text-right font-bold text-white">
+                    <td className="py-3.5 px-3 text-right font-medium text-black">
                       ₹{lineTotal.toFixed(2)}
                     </td>
                   </tr>
@@ -298,68 +295,68 @@ export default function SalesmanView({
         </div>
       </div>
 
-      {/* Floating Bottom Bar (Dark Mode) */}
-      <div className="fixed bottom-0 left-16 right-0 z-30 border-t border-[#222733] bg-[#0d0f12]/95 p-4 backdrop-blur shadow-2xl">
+      {/* Floating Bottom Bar (Warm White) */}
+      <div className="fixed bottom-0 left-16 right-0 z-30 border-t border-[#dedad2] bg-white/95 p-4 backdrop-blur shadow-2xl">
         <div className="mx-auto flex max-w-4xl items-center justify-between">
           <div>
-            <span className="text-[10px] font-semibold text-slate-400">Total Taxable Value</span>
-            <p className="text-xl font-bold text-white">₹{calculateTotal().toFixed(2)}</p>
+            <span className="text-xs font-medium text-slate-600 block">Total Taxable Value</span>
+            <p className="text-2xl font-medium text-black">₹{calculateTotal().toFixed(2)}</p>
           </div>
           <button
             onClick={handlePlaceOrder}
             disabled={isSubmitting}
-            className="inline-flex items-center space-x-2 rounded-xl bg-indigo-600 px-6 py-2.5 text-xs font-bold text-white shadow-lg shadow-indigo-600/30 hover:bg-indigo-500 disabled:opacity-50"
+            className="inline-flex items-center space-x-2 rounded-xl bg-black px-7 py-3 text-sm font-medium text-white shadow-md hover:bg-slate-800 disabled:opacity-50 transition"
           >
-            <Send className="h-3.5 w-3.5" />
+            <Send className="h-4 w-4" />
             <span>{isSubmitting ? 'Submitting...' : 'Submit Order to Factory'}</span>
           </button>
         </div>
       </div>
 
       {/* Recent Orders Sheet */}
-      <div className="rounded-3xl border border-[#222733] bg-[#12151b] p-6 shadow-xl">
-        <h3 className="text-sm font-bold text-white border-b border-[#222733] pb-3">
+      <div className="rounded-3xl border border-[#dedad2] bg-[#ffffff] p-6 shadow-sm">
+        <h3 className="text-base font-medium text-black border-b border-[#ece8df] pb-3">
           My Order History & Real-Time Status
         </h3>
 
         <div className="mt-4 overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-[#222733] text-slate-400">
-                <th className="py-2.5 px-3">Order Number</th>
-                <th className="py-2.5 px-3">Retailer / Distributor</th>
-                <th className="py-2.5 px-3">Items Ordered</th>
-                <th className="py-2.5 px-3 text-right">Taxable Total</th>
-                <th className="py-2.5 px-3 text-center">Lifecycle Status</th>
+              <tr className="border-b border-[#ece8df] text-slate-700 font-medium">
+                <th className="py-3 px-3">Order Number</th>
+                <th className="py-3 px-3">Retailer / Distributor</th>
+                <th className="py-3 px-3">Items Ordered</th>
+                <th className="py-3 px-3 text-right">Taxable Total</th>
+                <th className="py-3 px-3 text-center">Lifecycle Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#222733]">
+            <tbody className="divide-y divide-[#ece8df]">
               {orders.map((ord) => {
                 const statusStyles: any = {
-                  SUBMITTED: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
-                  APPROVED: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
-                  INVOICED: 'bg-purple-500/10 text-purple-400 border-purple-500/20',
-                  DISPATCHED: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
-                  REJECTED: 'bg-rose-500/10 text-rose-400 border-rose-500/20',
+                  SUBMITTED: 'bg-blue-50 text-blue-900 border-blue-200',
+                  APPROVED: 'bg-amber-50 text-amber-900 border-amber-200',
+                  INVOICED: 'bg-purple-50 text-purple-900 border-purple-200',
+                  DISPATCHED: 'bg-emerald-50 text-emerald-900 border-emerald-200',
+                  REJECTED: 'bg-rose-50 text-rose-900 border-rose-200',
                 };
 
                 return (
-                  <tr key={ord.id} className="hover:bg-[#181c24]/50 transition">
-                    <td className="py-3 px-3 font-semibold text-white">{ord.orderNumber}</td>
-                    <td className="py-3 px-3 font-medium text-slate-300">{ord.customer.name}</td>
-                    <td className="py-3 px-3 text-slate-400">
+                  <tr key={ord.id} className="hover:bg-[#fbf9f5] transition">
+                    <td className="py-3.5 px-3 font-semibold text-black">{ord.orderNumber}</td>
+                    <td className="py-3.5 px-3 font-medium text-slate-800">{ord.customer.name}</td>
+                    <td className="py-3.5 px-3 text-slate-700">
                       {ord.items.map((it: any) => `${it.quantity} pkts ${it.item.name}`).join(', ')}
                     </td>
-                    <td className="py-3 px-3 text-right font-bold text-white">
+                    <td className="py-3.5 px-3 text-right font-medium text-black">
                       ₹
                       {ord.items
                         .reduce((s: number, it: any) => s + it.taxableAmount, 0)
                         .toFixed(2)}
                     </td>
-                    <td className="py-3 px-3 text-center">
+                    <td className="py-3.5 px-3 text-center">
                       <span
-                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold border ${
-                          statusStyles[ord.status] || 'bg-slate-800 text-slate-400'
+                        className={`rounded-full px-3 py-1 text-xs font-semibold border ${
+                          statusStyles[ord.status] || 'bg-slate-100 text-slate-800'
                         }`}
                       >
                         {ord.status}
