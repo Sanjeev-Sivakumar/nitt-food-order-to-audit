@@ -115,12 +115,12 @@ export default function Home() {
   };
 
   const tabTitles: Record<string, string> = {
-    overview: 'Executive Overview',
-    salesman: 'Field Sales Order Entry Sheet',
-    production: 'Production Floor & Recipe BOM Logger',
-    admin: 'Factory Admin, Purchases & Billing Desk',
-    auditor: 'Auditor & Tax Compliance Workspace',
-    ml: 'AI & Machine Learning Predictive Cockpit',
+    overview: 'Analytics',
+    salesman: 'Field Sales Portal',
+    production: 'Production Floor & Recipe BOM',
+    admin: 'Factory Admin & Billing Desk',
+    auditor: 'Auditor & Statutory Compliance',
+    ml: 'ML Analytics - Predictive Intelligence',
   };
 
   return (

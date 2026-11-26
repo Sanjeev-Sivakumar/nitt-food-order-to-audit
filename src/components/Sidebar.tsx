@@ -33,37 +33,37 @@ export default function Sidebar({
   const navItems = [
     {
       id: 'overview',
-      label: 'Overview & Trends',
+      label: 'Analytics',
       icon: LayoutDashboard,
       allowed: checkPermission(activeRole, 'canViewExecutiveCockpit'),
     },
     {
       id: 'salesman',
-      label: 'Field Sales Orders',
+      label: 'Field Sales',
       icon: ShoppingBag,
       allowed: checkPermission(activeRole, 'canCreateOrders'),
     },
     {
       id: 'production',
-      label: 'Production & Recipe BOM',
+      label: 'Production Floor',
       icon: Factory,
       allowed: checkPermission(activeRole, 'canExecuteProduction') || activeRole === 'OWNER',
     },
     {
       id: 'admin',
-      label: 'GST Invoicing & Dispatch',
+      label: 'Factory Admin',
       icon: Receipt,
       allowed: checkPermission(activeRole, 'canApproveOrders'),
     },
     {
       id: 'auditor',
-      label: 'Auditor Reports & Tally',
+      label: 'Auditor Reports',
       icon: FileSpreadsheet,
       allowed: checkPermission(activeRole, 'canAccessAuditorReports'),
     },
     {
       id: 'ml',
-      label: 'AI & ML Predictions',
+      label: 'ML Analytics',
       icon: BrainCircuit,
       allowed: checkPermission(activeRole, 'canAccessMLPredictions') || activeRole === 'OWNER',
     },
