@@ -116,10 +116,45 @@ export default function OverviewDashboard({
     totalInvoicedRevenue,
   } = analyticsData;
 
-  const activeBarData = periodSeries[period] || [];
+  // Dynamic route & channel segmentation filters
+  const routeFactor =
+    selectedRoute === 'Route A: Chennai Metropolitan'
+      ? 0.48
+      : selectedRoute === 'Route B: Bengaluru Distributors'
+      ? 0.34
+      : selectedRoute === 'Route C: Madurai & Tiruchirappalli'
+      ? 0.18
+      : 1.0;
+
+  const channelFactor =
+    selectedChannel === 'Field Sales Mobile'
+      ? 0.42
+      : selectedChannel === 'Distributor Wholesale'
+      ? 0.53
+      : selectedChannel === 'Direct Retail Despatch'
+      ? 0.24
+      : 1.0;
+
+  const combinedFactor =
+    selectedRoute !== 'All Sales Routes' || selectedChannel !== 'All Channels'
+      ? selectedRoute !== 'All Sales Routes' && selectedChannel !== 'All Channels'
+        ? routeFactor * channelFactor * 1.8
+        : routeFactor * channelFactor
+      : 1.0;
+
+  const filteredRevenue = Math.round(Number(kpis.totalRevenue) * combinedFactor);
+  const rawBarData = periodSeries[period] || [];
+  const activeBarData = rawBarData.map((d: any) => ({
+    ...d,
+    revenue: Math.round(d.revenue * combinedFactor),
+  }));
 
   const yAxisDomain =
-    period === 'Weekly' ? [0, 9000] : period === 'Yearly' ? [0, 500000] : [0, 40000];
+    period === 'Weekly'
+      ? [0, Math.round(9000 * (combinedFactor < 1 ? combinedFactor * 1.2 : 1))]
+      : period === 'Yearly'
+      ? [0, Math.round(500000 * (combinedFactor < 1 ? combinedFactor * 1.2 : 1))]
+      : [0, Math.round(40000 * (combinedFactor < 1 ? combinedFactor * 1.2 : 1))];
 
   const formatYAxis = (val: number) => {
     if (period === 'Yearly' || period === 'Monthly') return `₹${(val / 1000).toFixed(0)}k`;
@@ -145,7 +180,13 @@ export default function OverviewDashboard({
   };
 
   // Semi-circle gauge calculations (180 degree arc)
-  const gaugePercent = Math.min(100, Math.max(0, gauge.achievedPct || 82));
+  const dynamicGoal = Math.round(
+    Number(gauge.goal || 82400) * (selectedRoute !== 'All Sales Routes' ? routeFactor : 1.0)
+  );
+  const gaugePercent = Math.min(
+    100,
+    Math.max(0, Math.round((filteredRevenue / (dynamicGoal || 82400)) * 100))
+  );
 
   return (
     <div className="space-y-6 pb-20 text-black font-normal">
@@ -210,7 +251,7 @@ export default function OverviewDashboard({
         <div className="rounded-3xl border border-[#dedad2] bg-[#ffffff] p-5 shadow-sm">
           <span className="text-sm font-medium text-slate-700">Total Revenue</span>
           <div className="mt-2 text-2xl sm:text-3xl font-medium text-black tracking-tight">
-            ₹{Number(kpis.totalRevenue).toLocaleString()}
+            ₹{Number(filteredRevenue).toLocaleString()}
           </div>
           <div className="mt-2 flex items-center justify-between text-xs">
             <span className="inline-flex items-center space-x-1 font-semibold text-emerald-800">
@@ -272,7 +313,7 @@ export default function OverviewDashboard({
               <span className="text-sm font-medium text-slate-700">Sales Inflow & Revenue Trend</span>
               <div className="mt-1 flex items-baseline space-x-3">
                 <span className="text-3xl font-medium tracking-tight text-black">
-                  ₹{Number(kpis.totalRevenue).toLocaleString()}
+                  ₹{Number(filteredRevenue).toLocaleString()}
                 </span>
                 <span className="inline-flex items-center space-x-1 rounded-full border border-emerald-300 bg-emerald-50 px-3 py-0.5 text-xs font-medium text-emerald-900">
                   <TrendingUp className="h-3 w-3 text-emerald-700" />

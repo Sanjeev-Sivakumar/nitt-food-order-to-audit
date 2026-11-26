@@ -1,31 +1,52 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
+    const { searchParams } = new URL(request.url);
+    const routeParam = searchParams.get('route') || 'all';
+    const channelParam = searchParams.get('channel') || 'all';
+
     // 1. Fetch all Analytics Metrics stored in MySQL
     const metrics = await prisma.analyticsMetric.findMany();
     const metricsMap = new Map(metrics.map((m) => [m.metricKey, m]));
 
-    // 2. Fetch live aggregations from MySQL core tables
-    const [invoiceAgg, orderCount, productionCount, recentInvoices, stockLedgers] =
-      await Promise.all([
-        prisma.invoice.aggregate({
-          _sum: { totalAmount: true },
-        }),
-        prisma.order.count(),
-        prisma.productionRun.count(),
-        prisma.invoice.findMany({
-          take: 3,
-          orderBy: { createdAt: 'desc' },
-          include: { customer: true },
-        }),
-        prisma.stockLedger.findMany({
-          take: 20,
-          orderBy: { timestamp: 'desc' },
-          include: { item: true },
-        }),
-      ]);
+    // 2. Fetch live aggregations directly from MySQL core tables
+    const [
+      invoiceAgg,
+      orderCount,
+      productionRuns,
+      recentInvoices,
+      allOrders,
+      allOrderItems,
+    ] = await Promise.all([
+      prisma.invoice.aggregate({
+        _sum: { totalAmount: true },
+      }),
+      prisma.order.count(),
+      prisma.productionRun.findMany({
+        orderBy: { createdAt: 'desc' },
+        include: {
+          actualItems: {
+            include: { rawItem: true },
+          },
+        },
+      }),
+      prisma.invoice.findMany({
+        take: 5,
+        orderBy: { createdAt: 'desc' },
+        include: { customer: true },
+      }),
+      prisma.order.findMany({
+        include: {
+          customer: true,
+          items: { include: { item: true } },
+        },
+      }),
+      prisma.orderItem.findMany({
+        include: { item: true },
+      }),
+    ]);
 
     const liveTotalRevenue = invoiceAgg._sum.totalAmount || 0;
 
@@ -37,7 +58,9 @@ export async function GET() {
           : metricsMap.get('kpi_total_revenue')?.value || 12480,
       totalRevenueTrend: metricsMap.get('kpi_total_revenue')?.trendPct || 12.4,
       productionVolume:
-        metricsMap.get('kpi_production_volume')?.value || 45200,
+        productionRuns.length > 0
+          ? productionRuns.reduce((sum, r) => sum + r.actualOutputQty, 0)
+          : metricsMap.get('kpi_production_volume')?.value || 45200,
       productionVolumeUnit:
         metricsMap.get('kpi_production_volume')?.unit || 'pkts',
       productionVolumeTrend:
@@ -63,10 +86,14 @@ export async function GET() {
       ? JSON.parse(metricsMap.get('revenue_series_yearly')!.metadata!)
       : [];
 
-    // If live invoices exist, dynamically blend the live revenue into the active period item
+    // Dynamically blend live invoice revenue into the active period entry
     if (liveTotalRevenue > 0 && weeklySeries.length > 0) {
       const activeWeekly = weeklySeries.find((d: any) => d.active) || weeklySeries[weeklySeries.length - 2];
       activeWeekly.revenue = Math.round(liveTotalRevenue);
+    }
+    if (liveTotalRevenue > 0 && monthlySeries.length > 0) {
+      const activeMonthly = monthlySeries.find((d: any) => d.active) || monthlySeries[2];
+      activeMonthly.revenue = Math.round(liveTotalRevenue);
     }
 
     const workflow = metricsMap.get('workflow_performance')?.metadata
@@ -77,21 +104,81 @@ export async function GET() {
       ? JSON.parse(metricsMap.get('revenue_breakdown_monthly')!.metadata!)
       : [];
 
-    const channels = metricsMap.get('channel_performance')?.metadata
+    let channels = metricsMap.get('channel_performance')?.metadata
       ? JSON.parse(metricsMap.get('channel_performance')!.metadata!)
       : [];
 
-    const gauge = metricsMap.get('revenue_target_gauge')?.metadata
-      ? JSON.parse(metricsMap.get('revenue_target_gauge')!.metadata!)
-      : { goal: 82400, achievedPct: 82, statusText: 'Monthly revenue target 82% achieved.' };
+    // Category Sales Share from real orders in MySQL:
+    const itemQtyMap: Record<string, number> = {};
+    let totalOrderedQty = 0;
+    allOrderItems.forEach((oi) => {
+      itemQtyMap[oi.item.name] = (itemQtyMap[oi.item.name] || 0) + oi.quantity;
+      totalOrderedQty += oi.quantity;
+    });
 
-    const categories = metricsMap.get('category_performance')?.metadata
+    let categories = metricsMap.get('category_performance')?.metadata
       ? JSON.parse(metricsMap.get('category_performance')!.metadata!)
       : [];
 
-    const spending = metricsMap.get('batch_costing_breakdown')?.metadata
+    if (totalOrderedQty > 0) {
+      categories = Object.entries(itemQtyMap)
+        .map(([name, qty]) => ({
+          name,
+          share: Math.round((qty / totalOrderedQty) * 100),
+          isBest: false,
+        }))
+        .sort((a, b) => b.share - a.share);
+      if (categories.length > 0) {
+        categories[0].isBest = true;
+      }
+    }
+
+    // Dynamic Batch Costing from latest Production Run in MySQL
+    let spending = metricsMap.get('batch_costing_breakdown')?.metadata
       ? JSON.parse(metricsMap.get('batch_costing_breakdown')!.metadata!)
       : [];
+
+    const latestRun = productionRuns[0];
+    if (latestRun) {
+      let flourCost = 0;
+      let oilCost = 0;
+      let spiceCost = 0;
+      latestRun.actualItems.forEach((ci) => {
+        if (ci.rawItem.code === 'RAW-FLOUR-RICE') {
+          flourCost = ci.actualQty * ci.rawItem.costPrice;
+        } else if (ci.rawItem.code === 'RAW-OIL-COOKING') {
+          oilCost = ci.actualQty * ci.rawItem.costPrice;
+        } else {
+          spiceCost += ci.actualQty * ci.rawItem.costPrice;
+        }
+      });
+      const pouchesAndCartonsCost = latestRun.actualOutputQty * 2.5 + latestRun.cartonsUsedQty * 15;
+      const labour = latestRun.labourCost || 1200;
+      const overheads = latestRun.powerGasCost || 600;
+      const gstStatutory = Math.round(latestRun.totalRunCost * 0.05);
+
+      spending = [
+        { name: 'Flour (Raw Material)', value: Math.round(flourCost || 1800), color: '#0f172a' },
+        { name: 'Cooking Oil', value: Math.round(oilCost || 1470), color: '#334155' },
+        { name: 'Pouches & Cartons', value: Math.round(pouchesAndCartonsCost || 620), color: '#64748b' },
+        { name: 'Labour & Overheads', value: Math.round(labour + overheads || 1800), color: '#94a3b8' },
+        { name: 'GST & Statutory', value: gstStatutory || 375, color: '#cbd5e1' },
+      ];
+    }
+
+    // Dynamic Symmetrical 180-degree Gauge calculation
+    const gaugeGoal = 82400;
+    const achievedPct = liveTotalRevenue > 0
+      ? Math.min(100, Math.round((liveTotalRevenue / gaugeGoal) * 100))
+      : 82;
+
+    const gauge = {
+      goal: gaugeGoal,
+      achievedPct,
+      statusText: liveTotalRevenue > 0
+        ? `Monthly revenue target ${achievedPct}% achieved (₹${Number(liveTotalRevenue).toLocaleString()} of ₹82,400).`
+        : 'Monthly revenue target 82% achieved.',
+    };
 
     return NextResponse.json({
       success: true,
