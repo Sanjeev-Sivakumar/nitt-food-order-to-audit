@@ -59,6 +59,7 @@ export default function TopHeader({
         {/* Role Badge / Switcher */}
         <div>
           <select
+            id="top-role-selector"
             value={activeRole}
             onChange={(e) => onChangeRole(e.target.value as UserRole)}
             className="rounded-xl border border-[#dedad2] bg-[#fbf9f5] py-2 px-3 text-xs font-medium text-black focus:border-black focus:outline-none cursor-pointer"

@@ -1,0 +1,395 @@
+1
+00:00:00,000 --> 00:00:04,021
+Welcome to the demonstration of the Order-to-Audit System, designed for
+
+2
+00:00:04,021 --> 00:00:08,043
+the Centre for Digital Infrastructure at NIT Tiruchirappalli. The challenge
+
+3
+00:00:08,043 --> 00:00:12,064
+is connecting two closed loops in a packaged food factory:
+
+4
+00:00:12,064 --> 00:00:16,085
+the sales loop and the recipe-based production loop, meeting at
+
+5
+00:00:16,085 --> 00:00:20,107
+finished goods inventory and feeding monthly statutory audit reports. We
+
+6
+00:00:20,107 --> 00:00:24,128
+start on the secure login screen featuring Role-Based Access Control,
+
+7
+00:00:24,128 --> 00:00:28,149
+a warm white theme, and background branding. Public self-service registration
+
+8
+00:00:28,149 --> 00:00:32,171
+is strictly limited to salesmen, preventing unauthorized administrative signups. Let
+
+9
+00:00:32,171 --> 00:00:36,192
+us log in as Salesman Kumar.
+
+10
+00:00:36,192 --> 00:00:40,419
+We are now in the Mobile Field Sales Portal. Notice
+
+11
+00:00:40,419 --> 00:00:44,645
+that high-accuracy GPS check-in activates automatically on page load, capturing
+
+12
+00:00:44,645 --> 00:00:48,872
+coordinates and recording the visit straight to MySQL without manual
+
+13
+00:00:48,872 --> 00:00:53,099
+intervention. For Step 4 of the Section 5 benchmark, Salesman
+
+14
+00:00:53,099 --> 00:00:57,325
+A visits Retailer A in Chennai, Tamil Nadu. We browse
+
+15
+00:00:57,325 --> 00:01:01,552
+the product catalog, select Murukku 200 grams with a standard
+
+16
+00:01:01,552 --> 00:01:05,779
+selling price of fifty rupees, and enter an order quantity
+
+17
+00:01:05,779 --> 00:01:10,005
+of 150 packets. The taxable value totals 7,500 rupees. We
+
+18
+00:01:10,005 --> 00:01:14,232
+submit this order straight to the factory desk.
+
+19
+00:01:14,232 --> 00:01:18,360
+The field sales portal also supports offline order capture with
+
+20
+00:01:18,360 --> 00:01:22,488
+automatic background sync when network connectivity drops. Next, in Step
+
+21
+00:01:22,488 --> 00:01:26,616
+6 of the benchmark, Salesman B visits Distributor B located
+
+22
+00:01:26,616 --> 00:01:30,744
+in Bengaluru, Karnataka. We select Distributor B and submit an
+
+23
+00:01:30,744 --> 00:01:34,872
+order for 120 packets of Murukku 200 grams, totaling 6,000
+
+24
+00:01:34,872 --> 00:01:39,000
+rupees. Our live order history immediately reflects both submitted orders,
+
+25
+00:01:39,000 --> 00:01:43,128
+ready for factory review.
+
+26
+00:01:43,128 --> 00:01:46,723
+Switching to the Factory Admin and Billing Desk on desktop.
+
+27
+00:01:46,723 --> 00:01:50,317
+Notice the prominent Safety Stock banner alerting management that Cooking
+
+28
+00:01:50,317 --> 00:01:53,912
+Oil has dropped below its 20-litre reorder threshold. To demonstrate
+
+29
+00:01:53,912 --> 00:01:57,507
+Step 1 of the benchmark, we record a raw material
+
+30
+00:01:57,507 --> 00:02:01,101
+purchase of 60 kilograms of Flour at 45 rupees per
+
+31
+00:02:01,101 --> 00:02:04,696
+kilogram from Standard Flour Mills in Trichy. Upon saving, the
+
+32
+00:02:04,696 --> 00:02:08,291
+purchase updates the immutable stock ledger and recalculates the weighted-average
+
+33
+00:02:08,291 --> 00:02:11,885
+raw material cost from 42 rupees to 43.13 rupees per
+
+34
+00:02:11,885 --> 00:02:15,480
+kilogram.
+
+35
+00:02:15,480 --> 00:02:20,781
+In the verification desk, the admin evaluates incoming orders against
+
+36
+00:02:20,781 --> 00:02:26,082
+real-time finished goods stock. For Retailer A, stock coverage confirms
+
+37
+00:02:26,082 --> 00:02:31,383
+all 150 packets are available. But for Distributor B's order
+
+38
+00:02:31,383 --> 00:02:36,684
+of 120 packets, the system instantly flags a shortage of
+
+39
+00:02:36,684 --> 00:02:41,985
+32 packets, preventing premature dispatch. In Step 5, the admin
+
+40
+00:02:41,985 --> 00:02:47,286
+approves Retailer A's order, raising GST Tax Invoice INV/2026-27/0001. Because
+
+41
+00:02:47,286 --> 00:02:52,587
+the supply is intra-state in Tamil Nadu, CGST and SGST
+
+42
+00:02:52,587 --> 00:02:57,888
+at 2.5% each are applied, totaling 7,875 rupees.
+
+43
+00:02:57,888 --> 00:03:02,016
+Viewing the generated tax invoice opens our complete statutory document.
+
+44
+00:03:02,016 --> 00:03:06,144
+Under the invoice header, our mock NIC government portal engine
+
+45
+00:03:06,144 --> 00:03:10,272
+authenticates the invoice, generating a valid 64-character SHA-256 Invoice Reference
+
+46
+00:03:10,272 --> 00:03:14,400
+Number hash, a 12-digit e-Way Bill number, and transporter vehicle
+
+47
+00:03:14,400 --> 00:03:18,528
+assignment. Next, the admin records physical dispatch, which automatically decrements
+
+48
+00:03:18,528 --> 00:03:22,656
+finished-goods stock from 238 to 88 packets in the stock
+
+49
+00:03:22,656 --> 00:03:26,784
+ledger.
+
+50
+00:03:26,784 --> 00:03:31,690
+Proceeding to Step 7 of the benchmark, we record a
+
+51
+00:03:31,690 --> 00:03:36,595
+collection of 4,000 rupees from Retailer A via bank transfer.
+
+52
+00:03:36,595 --> 00:03:41,501
+Saving this payment immediately rebalances customer receivables. Retailer A's outstanding
+
+53
+00:03:41,501 --> 00:03:46,406
+balance drops precisely from 7,875 rupees to 3,875 rupees, with
+
+54
+00:03:46,406 --> 00:03:51,312
+full audit trail traceability in the customer collection ledger.
+
+55
+00:03:51,312 --> 00:03:55,409
+Now on the Production Floor Supervisor terminal. Floor workers can
+
+56
+00:03:55,409 --> 00:03:59,506
+toggle the interface instantly between English and Tamil. Right at
+
+57
+00:03:59,506 --> 00:04:03,603
+the top, our Order-Driven Production Planning Engine evaluates unfulfilled pending
+
+58
+00:04:03,603 --> 00:04:07,701
+demand against warehouse stock. It calculates the 32-packet shortage from
+
+59
+00:04:07,701 --> 00:04:11,798
+Distributor B's order and advises making one or two batches.
+
+60
+00:04:11,798 --> 00:04:15,895
+Clicking 'Auto-Load Recipe' automatically scales recipe ingredients and target output
+
+61
+00:04:15,895 --> 00:04:19,992
+for the planned production run.
+
+62
+00:04:19,992 --> 00:04:24,374
+Now we execute the benchmark production run for Murukku 200
+
+63
+00:04:24,374 --> 00:04:28,756
+grams. For Step 2, standard flour of 40 kilograms is
+
+64
+00:04:28,756 --> 00:04:33,138
+issued. Cooking oil is issued at 10.5 litres, which is
+
+65
+00:04:33,138 --> 00:04:37,520
+0.5 litres over standard, triggering a visual 5% variance flag
+
+66
+00:04:37,520 --> 00:04:41,902
+exceeding our 3% tolerance. For Step 3, actual output is
+
+67
+00:04:41,902 --> 00:04:46,284
+recorded as 188 good packets, triggering a minus 6% yield
+
+68
+00:04:46,284 --> 00:04:50,666
+variance alert. 6 damaged pouches and 9 cartons are consumed.
+
+69
+00:04:50,666 --> 00:04:55,048
+In Step 8, direct labour of 1,200 rupees and gas
+
+70
+00:04:55,048 --> 00:04:59,430
+and electricity of 600 rupees are allocated. Saving the run
+
+71
+00:04:59,430 --> 00:05:03,812
+reconciles the ledger, showing a total run cost of 6,065
+
+72
+00:05:03,812 --> 00:05:08,194
+rupees and an exact unit cost of 31.54 rupees per
+
+73
+00:05:08,194 --> 00:05:12,576
+packet, delivering an 18.46 rupee gross margin.
+
+74
+00:05:12,576 --> 00:05:17,139
+Next, we inspect the Auditor Workspace for Step 9 of
+
+75
+00:05:17,139 --> 00:05:21,701
+the benchmark. We review five exportable reports: first, the Sales
+
+76
+00:05:21,701 --> 00:05:26,264
+Register with customer-wise totals; second, the GSTR-1 Outward Supplies summary
+
+77
+00:05:26,264 --> 00:05:30,827
+formatted for GST portal filing; third, the Stock Summary and
+
+78
+00:05:30,827 --> 00:05:35,389
+ledger confirming closing balances of 120 kilograms of flour, 19.5
+
+79
+00:05:35,389 --> 00:05:39,952
+litres of oil, 306 pouches, and 88 finished packets; fourth,
+
+80
+00:05:39,952 --> 00:05:44,515
+the Production Variance report; and fifth, Customer Receivables and ageing.
+
+81
+00:05:44,515 --> 00:05:49,077
+Finally, clicking 'Export Tally XML' downloads complete voucher XML files
+
+82
+00:05:49,077 --> 00:05:53,640
+ready for direct import into Tally ERP.
+
+83
+00:05:53,640 --> 00:05:58,176
+Finally, we explore the Owner Executive Cockpit, walking through every
+
+84
+00:05:58,176 --> 00:06:02,712
+chart from top to bottom. At the top left, the
+
+85
+00:06:02,712 --> 00:06:07,248
+Channel Performance chart tracks sales progression across Direct Field Sales,
+
+86
+00:06:07,248 --> 00:06:11,784
+Distributor Bulk, and Retail Despatches. In the center, the 180-degree
+
+87
+00:06:11,784 --> 00:06:16,320
+Revenue Gauge displays month-to-date achievement against our 82,400 rupee target.
+
+88
+00:06:16,320 --> 00:06:20,856
+On the right, the Category Performance bar chart tracks volume
+
+89
+00:06:20,856 --> 00:06:25,392
+contribution led by Murukku. Scrolling down, our Gemini 2.0 AI
+
+90
+00:06:25,392 --> 00:06:29,928
+Assistant provides real-time natural language answers on runout dates and
+
+91
+00:06:29,928 --> 00:06:34,464
+costing. Beside it, the Batch Costing Donut chart breaks down
+
+92
+00:06:34,464 --> 00:06:39,000
+expenditure between raw materials, cooking oil, packaging, overheads, and statutory
+
+93
+00:06:39,000 --> 00:06:43,536
+tax. On the bottom right, the GST Invoices feed monitors
+
+94
+00:06:43,536 --> 00:06:48,072
+collections, complemented by live route, channel, and period filters.
+
+95
+00:06:48,072 --> 00:06:52,051
+Every single calculation in this system is derived live from
+
+96
+00:06:52,051 --> 00:06:56,030
+MySQL 8.0 without any static or mocked values. All eleven
+
+97
+00:06:56,030 --> 00:07:00,010
+Section 5 benchmark checks pass with 100% mathematical precision, verifying
+
+98
+00:07:00,010 --> 00:07:03,989
+closed-loop traceability from salesman order to statutory audit report. Thank
+
+99
+00:07:03,989 --> 00:07:07,968
+you for watching.

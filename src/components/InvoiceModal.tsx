@@ -77,6 +77,7 @@ export default function InvoiceModal({ invoice, onClose, onRefresh }: InvoiceMod
             </button>
             <button
               onClick={onClose}
+              id="close-invoice-modal"
               className="rounded-lg p-1.5 text-slate-500 hover:bg-[#dedad2] hover:text-black transition"
             >
               <X className="h-4 w-4" />

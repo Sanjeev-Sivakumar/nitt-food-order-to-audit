@@ -39,3 +39,9 @@ next-env.d.ts
 *.db-journal
 *.db-shm
 *.db-wal
+
+# video intermediate files
+demo_video_gen/raw_video/
+*.mp4
+*.webm
+

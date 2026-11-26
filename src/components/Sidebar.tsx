@@ -91,6 +91,7 @@ export default function Sidebar({
           return (
             <div key={item.id} className="relative group">
               <button
+                id={`nav-tab-${item.id}`}
                 onClick={() => {
                   if (isAllowed) onSelectTab(item.id);
                   else alert(`Access Restricted: The role '${activeRole}' does not have permission to view ${item.label}.`);
