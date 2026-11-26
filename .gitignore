@@ -40,8 +40,14 @@ next-env.d.ts
 *.db-shm
 *.db-wal
 
-# video intermediate files
-demo_video_gen/raw_video/
+# video assets and generation scripts
+demo_video_gen/
+scripts/build_final_video.py
+scripts/generate_video_assets.py
+scripts/record_playwright_video.py
+Charts images/
 *.mp4
 *.webm
+*.srt
+*.mp3
 
