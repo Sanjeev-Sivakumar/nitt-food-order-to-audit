@@ -482,7 +482,11 @@ export default function AdminView({
 
       {/* Dynamic Raw Material Purchase Modal */}
       {showPurchaseModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+        <div
+          id="purchase-modal-backdrop"
+          onClick={(e) => { if (e.target === e.currentTarget) setShowPurchaseModal(false); }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+        >
           <div className="w-full max-w-md rounded-3xl border border-[#dedad2] bg-white p-6 shadow-2xl text-black">
             <h3 className="text-lg font-bold text-black">Record Raw Material Purchase</h3>
             <p className="mt-1 text-xs text-slate-600 font-normal">
@@ -569,7 +573,11 @@ export default function AdminView({
 
       {/* Dynamic Payment Recording Modal */}
       {showPaymentModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+        <div
+          id="payment-modal-backdrop"
+          onClick={(e) => { if (e.target === e.currentTarget) setShowPaymentModal(false); }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+        >
           <div className="w-full max-w-md rounded-3xl border border-[#dedad2] bg-white p-6 shadow-2xl text-black">
             <h3 className="text-lg font-bold text-black">Record Customer Payment</h3>
             <p className="mt-1 text-xs text-slate-600 font-normal">

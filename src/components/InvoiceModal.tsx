@@ -48,7 +48,13 @@ export default function InvoiceModal({ invoice, onClose, onRefresh }: InvoiceMod
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+    <div
+      id="invoice-modal-backdrop"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+    >
       <div className="relative max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-[#dedad2] bg-white shadow-2xl text-black">
         {/* Modal Controls */}
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#dedad2] bg-[#faf8f5] px-6 py-4">
@@ -269,9 +275,15 @@ export default function InvoiceModal({ invoice, onClose, onRefresh }: InvoiceMod
           </div>
 
           {/* Footer Terms */}
-          <div className="mt-8 border-t border-[#dedad2] pt-4 text-xs text-slate-500 flex justify-between">
+          <div className="mt-8 border-t border-[#dedad2] pt-4 text-xs text-slate-500 flex justify-between items-center">
             <p>Terms: Goods once sold will not be taken back. Subject to Tiruchirappalli jurisdiction.</p>
-            <p className="font-semibold text-slate-700">Authorized Signatory for South Snacks Food Factory</p>
+            <button
+              id="close-invoice-modal-btn"
+              onClick={onClose}
+              className="rounded-xl bg-black px-4 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 transition"
+            >
+              Close Invoice
+            </button>
           </div>
         </div>
       </div>

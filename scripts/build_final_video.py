@@ -30,14 +30,13 @@ def main():
     print(f"Raw Video: {raw_video} ({raw_duration:.2f}s)")
     print(f"Master Audio: {MASTER_AUDIO} ({audio_duration:.2f}s)")
 
-    # Subtitle styling formatted for ffmpeg filter:
-    # Arial font, size 20, white text, black box outline (BorderStyle=3), bottom center alignment
+    # Subtitle styling matching YouTube closed captions (compact, elegant, translucent box):
     sub_path_escaped = os.path.abspath(SUBTITLES).replace("\\", "/").replace(":", "\\:")
-    sub_style = "FontName=Arial,FontSize=20,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BackColour=&H90000000,BorderStyle=3,Outline=1,Shadow=0,Alignment=2,MarginV=35"
+    sub_style = "FontName=Arial,FontSize=13,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BackColour=&H99000000,BorderStyle=3,Outline=1,Shadow=0,Alignment=2,MarginV=42"
 
     vf_filter = f"subtitles='{sub_path_escaped}':force_style='{sub_style}'"
 
-    print("\nEncoding 1080p final video with Ryan audio and YouTube-style subtitles...")
+    print("\nEncoding 1080p final video with Ryan audio and YouTube-style subtitles (<5 min)...")
     cmd = [
         "ffmpeg", "-y",
         "-i", raw_video,
