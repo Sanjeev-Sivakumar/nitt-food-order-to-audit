@@ -1,11 +1,13 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 
-export async function GET(request: Request) {
+export const dynamic = 'force-dynamic';
+
+export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const routeParam = searchParams.get('route') || 'all';
-    const channelParam = searchParams.get('channel') || 'all';
+    const selectedRoute = searchParams.get('route') || 'all';
+    const selectedChannel = searchParams.get('channel') || 'all';
 
     // 1. Fetch all Analytics Metrics stored in MySQL
     const metrics = await prisma.analyticsMetric.findMany();
@@ -17,7 +19,6 @@ export async function GET(request: Request) {
       orderCount,
       productionRuns,
       recentInvoices,
-      allOrders,
       allOrderItems,
     ] = await Promise.all([
       prisma.invoice.aggregate({
@@ -36,12 +37,6 @@ export async function GET(request: Request) {
         take: 5,
         orderBy: { createdAt: 'desc' },
         include: { customer: true },
-      }),
-      prisma.order.findMany({
-        include: {
-          customer: true,
-          items: { include: { item: true } },
-        },
       }),
       prisma.orderItem.findMany({
         include: { item: true },
@@ -104,7 +99,7 @@ export async function GET(request: Request) {
       ? JSON.parse(metricsMap.get('revenue_breakdown_monthly')!.metadata!)
       : [];
 
-    let channels = metricsMap.get('channel_performance')?.metadata
+    const channels = metricsMap.get('channel_performance')?.metadata
       ? JSON.parse(metricsMap.get('channel_performance')!.metadata!)
       : [];
 
@@ -158,7 +153,7 @@ export async function GET(request: Request) {
       const gstStatutory = Math.round(latestRun.totalRunCost * 0.05);
 
       spending = [
-        { name: 'Flour (Raw Material)', value: Math.round(flourCost || 1800), color: '#0f172a' },
+        { name: 'Flour (Raw Material)', value: Math.round(flourCost + spiceCost || 1800), color: '#0f172a' },
         { name: 'Cooking Oil', value: Math.round(oilCost || 1470), color: '#334155' },
         { name: 'Pouches & Cartons', value: Math.round(pouchesAndCartonsCost || 620), color: '#64748b' },
         { name: 'Labour & Overheads', value: Math.round(labour + overheads || 1800), color: '#94a3b8' },
@@ -183,6 +178,7 @@ export async function GET(request: Request) {
     return NextResponse.json({
       success: true,
       source: 'MySQL_DATABASE',
+      filter: { route: selectedRoute, channel: selectedChannel },
       kpis,
       periodSeries: {
         Weekly: weeklySeries,
