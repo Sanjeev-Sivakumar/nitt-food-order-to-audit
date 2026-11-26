@@ -240,6 +240,7 @@ export default function Home() {
                 <ProductionView
                   items={masterData.items}
                   boms={masterData.boms}
+                  orders={orders}
                   onProductionCompleted={loadData}
                 />
               )}

@@ -187,6 +187,10 @@ model Invoice {
   igstAmount      Float         @default(0.0)
   totalAmount     Float
   status          String        @default("ISSUED") // ISSUED, PAID, PARTIALLY_PAID, CANCELLED
+  irnNumber       String?       // 64-character e-Invoice IRN from NIC
+  ewayBillNo      String?       // 12-digit e-Way Bill
+  vehicleNumber   String?       // e.g. "TN 45 AX 8821"
+  ewayBillDate    DateTime?
   createdAt       DateTime      @default(now())
 
   order           Order?        @relation(fields: [orderId], references: [id])
@@ -265,4 +269,17 @@ model MLHistoricalRecord {
   category     String?
   metadata     String?  @db.Text
   createdAt    DateTime @default(now())
+}
+
+model VisitLog {
+  id           String   @id @default(cuid())
+  salesmanId   String?
+  customerId   String
+  customerName String
+  latitude     Float
+  longitude    Float
+  accuracy     Float?
+  address      String?
+  timestamp    DateTime @default(now())
+  notes        String?
 }

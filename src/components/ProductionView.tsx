@@ -6,12 +6,14 @@ import { Factory, AlertTriangle, CheckCircle, Package, Flame, Clock, Languages, 
 interface ProductionViewProps {
   items: any[];
   boms: any[];
+  orders?: any[];
   onProductionCompleted: () => void;
 }
 
 export default function ProductionView({
   items,
   boms,
+  orders = [],
   onProductionCompleted,
 }: ProductionViewProps) {
   const [selectedBomId, setSelectedBomId] = useState<string>(boms[0]?.id || '');
@@ -41,6 +43,37 @@ export default function ProductionView({
   }, []);
 
   const t = (en: string, ta: string) => (isTamil ? ta : en);
+
+  // Stretch Goal: Production Planning from Pending Orders ("to fulfil today's orders, make 2 batches")
+  const activeFinishedItem = items.find(
+    (it) => it.id === activeBom?.finishedItemId || it.code === activeBom?.finishedItem?.code
+  );
+  const pendingOrdersForProduct = orders.filter((o) => o.status === 'SUBMITTED' || o.status === 'APPROVED');
+  const totalPendingDemand = pendingOrdersForProduct.reduce((acc, ord) => {
+    const matching = ord.items?.filter(
+      (it: any) => it.itemId === activeBom?.finishedItemId || it.item?.id === activeBom?.finishedItemId
+    ) || [];
+    return acc + matching.reduce((sum: number, it: any) => sum + it.quantity, 0);
+  }, 0);
+
+  const currentFgStock = activeFinishedItem?.currentStock || 0;
+  const netShortfall = Math.max(0, totalPendingDemand - currentFgStock);
+  const stdBatchYield = activeBom?.batchOutputQty || 200;
+  const recommendedBatches = netShortfall > 0 ? Math.ceil(netShortfall / stdBatchYield) : (totalPendingDemand > 0 ? 1 : 1);
+
+  const handleApplyOrderProductionPlan = (numBatches: number) => {
+    if (!activeBom) return;
+    const scaledQuantities: { [key: string]: number } = {};
+    activeBom.items.forEach((bItem: any) => {
+      scaledQuantities[bItem.rawItem.code] = parseFloat((bItem.standardQty * numBatches).toFixed(1));
+    });
+    setActualQuantities(scaledQuantities);
+    setActualOutput(stdBatchYield * numBatches);
+    setCartonsUsed(Math.ceil((stdBatchYield * numBatches) / 20));
+    setLabourCost(1200 * numBatches);
+    setPowerGasCost(600 * numBatches);
+    setDamagedPouches(Math.max(4, Math.round(3 * numBatches)));
+  };
 
   const calculateIngredientVariance = (actual: number, std: number) => {
     if (!std) return { pct: 0, flagged: false };
@@ -122,6 +155,57 @@ export default function ProductionView({
           <Languages className="h-4 w-4 text-slate-700" />
           <span>{isTamil ? 'Switch to English' : 'Switch to Tamil'}</span>
         </button>
+      </div>
+
+      {/* Stretch Goal: Production Planning from Pending Orders */}
+      <div className="rounded-3xl border border-[#dedad2] bg-[#faf8f5] p-6 shadow-sm">
+        <div className="flex flex-col justify-between sm:flex-row sm:items-center border-b border-[#dedad2] pb-3 gap-2">
+          <div className="flex items-center space-x-2">
+            <Package className="h-4 w-4 text-black" />
+            <h3 className="text-sm font-bold text-black">
+              {t(
+                "Order-Driven Production Planning Engine",
+                "ஆர்டர் சார்ந்த உற்பத்தி திட்டமிடல்"
+              )}
+            </h3>
+          </div>
+          <span className="rounded-full bg-white border border-[#dedad2] px-3 py-1 text-xs font-semibold text-black">
+            {t(
+              `Pending Orders: ${totalPendingDemand} pkts | Warehouse Stock: ${currentFgStock} pkts`,
+              `நிலுவை ஆர்டர்கள்: ${totalPendingDemand} | சேமிப்பு: ${currentFgStock}`
+            )}
+          </span>
+        </div>
+
+        <div className="mt-4 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="space-y-1">
+            <p className="text-sm font-semibold text-black">
+              {t(
+                `To fulfil today's orders, make ${recommendedBatches} ${recommendedBatches === 1 ? 'batch' : 'batches'} (${recommendedBatches * stdBatchYield} pkts output)`,
+                `இன்றைய ஆர்டர்களை பூர்த்தி செய்ய, ${recommendedBatches} தொகுதிகள் (${recommendedBatches * stdBatchYield} பாக்கெட்டுகள்) தயாரிக்கவும்`
+              )}
+            </p>
+            <p className="text-xs text-slate-600 font-normal">
+              {t(
+                `Net shortfall is ${netShortfall} packets against standard batch yield of ${stdBatchYield} pkts per recipe cycle.`,
+                `ஒரு தொகுதிக்கு ${stdBatchYield} பாக்கெட்டுகள் அடிப்படையில் நிகர பற்றாக்குறை ${netShortfall} பாக்கெட்டுகள்.`
+              )}
+            </p>
+          </div>
+
+          <button
+            onClick={() => handleApplyOrderProductionPlan(recommendedBatches)}
+            className="inline-flex items-center space-x-2 rounded-xl bg-black px-4 py-2.5 text-xs font-semibold text-white shadow hover:bg-slate-800 transition whitespace-nowrap self-start sm:self-auto"
+          >
+            <Factory className="h-3.5 w-3.5" />
+            <span>
+              {t(
+                `Auto-Load Recipe for ${recommendedBatches} ${recommendedBatches === 1 ? 'Batch' : 'Batches'}`,
+                `${recommendedBatches} தொகுதி செய்முறையை ஏற்று`
+              )}
+            </span>
+          </button>
+        </div>
       </div>
 
       {/* Embedded ML Feature 1: Predictive Material Requirements Planning (MRP) */}

@@ -49,6 +49,29 @@ export default function AdminView({
   const [purchaseSupplier, setPurchaseSupplier] = useState<string>('Standard Flour Mills, Trichy');
   const [purchaseRef, setPurchaseRef] = useState<string>('PO-2026-001');
 
+  const lowStockItems = items.filter(
+    (it) => (it.type === 'RAW' || it.type === 'PACKAGING') && it.currentStock <= (it.reorderLevel || 20)
+  );
+
+  const handleGenerateEInvoice = async (invoiceId: string) => {
+    setIsProcessing(true);
+    try {
+      const res = await fetch(`/api/invoices/${invoiceId}/einvoice`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ vehicleNumber: 'TN-45-AH-9821' }),
+      });
+      if (!res.ok) throw new Error('e-Invoice / e-Way Bill generation failed');
+      const data = await res.json();
+      alert(`e-Invoice & e-Way Bill generated successfully!\nIRN: ${data.invoice.irnNumber}\ne-Way Bill No: ${data.invoice.ewayBillNo}`);
+      onRefresh();
+    } catch (e: any) {
+      alert(e.message);
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
   useEffect(() => {
     fetch('/api/ml/predict?type=credit')
       .then((res) => res.json())
@@ -191,6 +214,50 @@ export default function AdminView({
           </button>
         </div>
       </div>
+
+      {/* Stretch Goal: Reorder Levels & Low-Stock Alerts for Raw Materials */}
+      {lowStockItems.length > 0 && (
+        <div className="rounded-3xl border border-amber-300 bg-amber-50/60 p-6 shadow-sm">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-amber-200 pb-3 gap-2">
+            <div className="flex items-center space-x-2">
+              <AlertOctagon className="h-4 w-4 text-amber-700" />
+              <h3 className="text-sm font-bold text-amber-900">
+                Raw Material Safety Stock & Reorder Alert ({lowStockItems.length} {lowStockItems.length === 1 ? 'item' : 'items'} below reorder threshold)
+              </h3>
+            </div>
+            <span className="text-xs font-semibold text-amber-800 bg-amber-100 px-3 py-1 rounded-full border border-amber-300">
+              Immediate Procurement Action Required
+            </span>
+          </div>
+
+          <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {lowStockItems.map((item) => (
+              <div key={item.id} className="rounded-2xl border border-amber-200 bg-white p-3.5 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-black">{item.name}</span>
+                    <span className="rounded bg-rose-50 px-2 py-0.5 text-[10px] font-bold text-rose-700 border border-rose-200">
+                      Low Stock
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs text-slate-600 font-normal">
+                    Current: <strong className="text-black font-semibold">{item.currentStock} {item.unit}</strong> | Threshold: {item.reorderLevel || 20} {item.unit}
+                  </p>
+                </div>
+                <button
+                  onClick={() => {
+                    setPurchaseItemId(item.id);
+                    setShowPurchaseModal(true);
+                  }}
+                  className="mt-3 inline-flex items-center justify-center rounded-xl bg-black px-3 py-1.5 text-xs font-semibold text-white shadow hover:bg-slate-800 transition"
+                >
+                  Quick Reorder
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Incoming Orders Section */}
       <div className="rounded-3xl border border-[#dedad2] bg-white p-6 shadow-sm">
@@ -373,13 +440,31 @@ export default function AdminView({
                       )}
                     </td>
                     <td className="py-3 px-3 text-right">
-                      <button
-                        onClick={() => setSelectedInvoice(inv)}
-                        className="inline-flex items-center space-x-1.5 rounded-lg border border-[#dedad2] bg-[#faf8f5] px-3 py-1.5 text-xs font-medium text-black hover:bg-[#f0ede6] transition"
-                      >
-                        <Eye className="h-3 w-3" />
-                        <span>View Tax Invoice</span>
-                      </button>
+                      <div className="flex items-center justify-end space-x-2">
+                        {inv.irnNumber ? (
+                          <span
+                            title={`IRN: ${inv.irnNumber} | e-Way Bill: ${inv.ewayBillNo}`}
+                            className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 border border-emerald-200"
+                          >
+                            NIC e-Invoice
+                          </span>
+                        ) : (
+                          <button
+                            onClick={() => handleGenerateEInvoice(inv.id)}
+                            disabled={isProcessing}
+                            className="inline-flex items-center space-x-1 rounded-lg border border-[#dedad2] bg-[#faf8f5] px-2.5 py-1 text-xs font-semibold text-black hover:bg-[#f0ede6] transition"
+                          >
+                            <span>Gen e-Invoice</span>
+                          </button>
+                        )}
+                        <button
+                          onClick={() => setSelectedInvoice(inv)}
+                          className="inline-flex items-center space-x-1.5 rounded-lg border border-[#dedad2] bg-white px-2.5 py-1 text-xs font-medium text-black hover:bg-[#faf8f5] transition"
+                        >
+                          <Eye className="h-3 w-3" />
+                          <span>View Invoice</span>
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -547,7 +632,11 @@ export default function AdminView({
       )}
 
       {selectedInvoice && (
-        <InvoiceModal invoice={selectedInvoice} onClose={() => setSelectedInvoice(null)} />
+        <InvoiceModal
+          invoice={selectedInvoice}
+          onClose={() => setSelectedInvoice(null)}
+          onRefresh={onRefresh}
+        />
       )}
     </div>
   );
