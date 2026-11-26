@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   BarChart,
   Bar,
@@ -11,25 +11,21 @@ import {
   PieChart,
   Pie,
   Cell,
-  Legend,
 } from 'recharts';
 import {
   TrendingUp,
-  TrendingDown,
   Calendar,
   ChevronLeft,
   ChevronRight,
   ArrowUpRight,
   Plus,
   Download,
-  Filter,
   CheckCircle2,
   Clock,
-  AlertTriangle,
   Layers,
   Activity,
   Bot,
-  Percent,
+  Loader2,
 } from 'lucide-react';
 import AIAssistantWidget from './AIAssistantWidget';
 
@@ -49,6 +45,10 @@ export default function OverviewDashboard({
   const [period, setPeriod] = useState<'Weekly' | 'Monthly' | 'Yearly'>('Monthly');
   const [selectedRoute, setSelectedRoute] = useState<string>('All Sales Routes');
   const [selectedChannel, setSelectedChannel] = useState<string>('All Channels');
+
+  // Dynamic state loaded strictly from MySQL
+  const [analyticsData, setAnalyticsData] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
 
   // Dynamic Real-Time Calendar State
   const [calendarDate, setCalendarDate] = useState<Date>(new Date());
@@ -73,87 +73,67 @@ export default function OverviewDashboard({
     setCalendarDate(new Date(currentYear, currentMonth + 1, 1));
   };
 
-  // Dynamic Revenue Calculation
-  const totalInvoicedRevenue = invoices.reduce((sum, inv) => sum + (inv.totalAmount || 0), 0);
-  const displayRevenue = totalInvoicedRevenue > 0 ? totalInvoicedRevenue : 28165;
+  // Fetch all analytics dynamically from MySQL database endpoint
+  const fetchAnalytics = async () => {
+    try {
+      const res = await fetch('/api/analytics');
+      const data = await res.json();
+      if (data.success) {
+        setAnalyticsData(data);
+      }
+    } catch (e) {
+      console.error('Failed to load analytics from MySQL:', e);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
-  // Responsive Bar Chart Data depending on Period
-  const weeklyData = [
-    { name: 'Mon', revenue: 3200, active: false },
-    { name: 'Tue', revenue: 4100, active: false },
-    { name: 'Wed', revenue: 2800, active: false },
-    { name: 'Thu', revenue: 5400, active: false },
-    { name: 'Fri', revenue: 6100, active: false },
-    { name: 'Sat', revenue: totalInvoicedRevenue > 0 ? Math.round(totalInvoicedRevenue) : 7875, active: true },
-    { name: 'Sun', revenue: 1600, active: false },
-  ];
+  useEffect(() => {
+    fetchAnalytics();
+  }, [invoices.length, orders.length]);
 
-  const monthlyData = [
-    { name: 'Jul', revenue: 18200, active: false },
-    { name: 'Aug', revenue: 21400, active: false },
-    { name: 'Sep', revenue: 28165, active: true },
-    { name: 'Oct', revenue: 23900, active: false },
-    { name: 'Nov', revenue: totalInvoicedRevenue > 0 ? Math.round(totalInvoicedRevenue * 3.5) : 31200, active: false },
-    { name: 'Dec', revenue: 34800, active: false },
-    { name: 'Jan', revenue: 19500, active: false },
-    { name: 'Feb', revenue: 22800, active: false },
-    { name: 'Mar', revenue: 26100, active: false },
-    { name: 'Apr', revenue: 20400, active: false },
-    { name: 'May', revenue: 29500, active: false },
-    { name: 'Jun', revenue: 24700, active: false },
-  ];
+  if (isLoading || !analyticsData) {
+    return (
+      <div className="flex h-96 flex-col items-center justify-center space-y-3 text-slate-400">
+        <Loader2 className="h-7 w-7 animate-spin text-indigo-500" />
+        <span className="text-xs font-semibold">
+          Querying analytics metrics and stock ledger from MySQL 8.0...
+        </span>
+      </div>
+    );
+  }
 
-  const yearlyData = [
-    { name: '2022', revenue: 185000, active: false },
-    { name: '2023', revenue: 242000, active: false },
-    { name: '2024', revenue: 315000, active: false },
-    { name: '2025', revenue: 382000, active: true },
-    { name: '2026', revenue: 428000, active: false },
-  ];
+  const {
+    kpis,
+    periodSeries,
+    workflow,
+    monthlyStacked,
+    channels,
+    gauge,
+    categories,
+    spending,
+    recentInvoices,
+    totalInvoicedRevenue,
+  } = analyticsData;
 
-  const activeBarData =
-    period === 'Weekly' ? weeklyData : period === 'Yearly' ? yearlyData : monthlyData;
+  const activeBarData = periodSeries[period] || [];
 
   const yAxisDomain =
     period === 'Weekly' ? [0, 9000] : period === 'Yearly' ? [0, 500000] : [0, 40000];
 
   const formatYAxis = (val: number) => {
-    if (period === 'Yearly') return `₹${(val / 1000).toFixed(0)}k`;
-    if (period === 'Monthly') return `₹${(val / 1000).toFixed(0)}k`;
+    if (period === 'Yearly' || period === 'Monthly') return `₹${(val / 1000).toFixed(0)}k`;
     return `₹${val}`;
   };
 
-  // Stacked Revenue Breakdown for Image Section (Jan - Dec)
-  const monthlyStackedData = [
-    { month: 'Jan', products: 1100, rawMaterials: 2200, overheads: 1400 },
-    { month: 'Feb', products: 1300, rawMaterials: 2400, overheads: 1500 },
-    { month: 'Mar', products: 1200, rawMaterials: 2100, overheads: 1300 },
-    { month: 'Apr', products: 2200, rawMaterials: 3400, overheads: 2100 },
-    { month: 'May', products: 3800, rawMaterials: 4800, overheads: 2900 },
-    { month: 'Jun', products: 1900, rawMaterials: 2700, overheads: 1600 },
-    { month: 'Jul', products: 2100, rawMaterials: 2900, overheads: 1800 },
-    { month: 'Aug', products: 2800, rawMaterials: 3900, overheads: 2400 },
-    { month: 'Sep', products: 1700, rawMaterials: 2800, overheads: 1900 },
-    { month: 'Oct', products: 2400, rawMaterials: 3600, overheads: 2200 },
-    { month: 'Nov', products: 3100, rawMaterials: 4300, overheads: 2700 },
-    { month: 'Dec', products: 3600, rawMaterials: 4900, overheads: 3100 },
-  ];
-
-  // Spending Donut Chart Data
-  const spendingData = [
-    { name: 'Flour (Raw Material)', value: 1800, color: '#f59e0b' },
-    { name: 'Cooking Oil', value: 1470, color: '#3b82f6' },
-    { name: 'Pouches & Cartons', value: 620, color: '#10b981' },
-    { name: 'Labour & Overheads', value: 1800, color: '#8b5cf6' },
-    { name: 'GST & Statutory', value: 375, color: '#ec4899' },
-  ];
-  const totalSpending = spendingData.reduce((s, it) => s + it.value, 0);
+  const totalSpending = (spending || []).reduce((s: number, it: any) => s + (it.value || 0), 0);
 
   const handleExportCSV = () => {
+    if (!monthlyStacked || monthlyStacked.length === 0) return;
     const csvContent =
       'data:text/csv;charset=utf-8,Month,Products,Raw Materials,Overheads\n' +
-      monthlyStackedData
-        .map((r) => `${r.month},${r.products},${r.rawMaterials},${r.overheads}`)
+      monthlyStacked
+        .map((r: any) => `${r.month},${r.products},${r.rawMaterials},${r.overheads}`)
         .join('\n');
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
@@ -173,7 +153,7 @@ export default function OverviewDashboard({
             <div className="flex items-center space-x-2 text-indigo-400">
               <Activity className="h-4 w-4" />
               <span className="text-[10px] font-bold uppercase tracking-wider">
-                Operational Intelligence
+                Operational Intelligence • MySQL Live
               </span>
             </div>
             <h1 className="mt-1 text-2xl font-bold text-white tracking-tight">Analytics</h1>
@@ -222,55 +202,59 @@ export default function OverviewDashboard({
         </div>
       </div>
 
-      {/* Top 4 KPI Metric Cards (From Reference UI) */}
+      {/* Top 4 KPI Metric Cards (Dynamic from MySQL) */}
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {/* KPI 1: Total Revenue */}
         <div className="rounded-3xl border border-[#222733] bg-[#12151b] p-5 shadow-xl">
           <span className="text-xs font-semibold text-slate-400">Total Revenue</span>
-          <div className="mt-2 text-2xl font-bold text-white tracking-tight">₹12,480</div>
+          <div className="mt-2 text-2xl font-bold text-white tracking-tight">
+            ₹{Number(kpis.totalRevenue).toLocaleString()}
+          </div>
           <div className="mt-2 flex items-center justify-between text-xs">
             <span className="inline-flex items-center space-x-1 font-semibold text-emerald-400">
               <TrendingUp className="h-3 w-3" />
-              <span>+12.4%</span>
+              <span>+{kpis.totalRevenueTrend}%</span>
             </span>
             <span className="text-slate-500 text-[11px]">vs last 30 days</span>
           </div>
         </div>
 
-        {/* KPI 2: Total Factory Volume */}
         <div className="rounded-3xl border border-[#222733] bg-[#12151b] p-5 shadow-xl">
           <span className="text-xs font-semibold text-slate-400">Factory Production Volume</span>
-          <div className="mt-2 text-2xl font-bold text-white tracking-tight">45.2K pkts</div>
+          <div className="mt-2 text-2xl font-bold text-white tracking-tight">
+            {(kpis.productionVolume / 1000).toFixed(1)}K {kpis.productionVolumeUnit}
+          </div>
           <div className="mt-2 flex items-center justify-between text-xs">
             <span className="inline-flex items-center space-x-1 font-semibold text-emerald-400">
               <TrendingUp className="h-3 w-3" />
-              <span>+4.9%</span>
+              <span>+{kpis.productionVolumeTrend}%</span>
             </span>
             <span className="text-slate-500 text-[11px]">vs last 30 days</span>
           </div>
         </div>
 
-        {/* KPI 3: BOM Conversion Rate */}
         <div className="rounded-3xl border border-[#222733] bg-[#12151b] p-5 shadow-xl">
           <span className="text-xs font-semibold text-slate-400">BOM Conversion Rate</span>
-          <div className="mt-2 text-2xl font-bold text-white tracking-tight">94.0%</div>
+          <div className="mt-2 text-2xl font-bold text-white tracking-tight">
+            {kpis.conversionRate}%
+          </div>
           <div className="mt-2 flex items-center justify-between text-xs">
             <span className="inline-flex items-center space-x-1 font-semibold text-emerald-400">
               <TrendingUp className="h-3 w-3" />
-              <span>+1.3%</span>
+              <span>+{kpis.conversionRateTrend}%</span>
             </span>
             <span className="text-slate-500 text-[11px]">vs last 30 days</span>
           </div>
         </div>
 
-        {/* KPI 4: Automated Tasks */}
         <div className="rounded-3xl border border-[#222733] bg-[#12151b] p-5 shadow-xl">
           <span className="text-xs font-semibold text-slate-400">Tasks Automated</span>
-          <div className="mt-2 text-2xl font-bold text-white tracking-tight">18.4K</div>
+          <div className="mt-2 text-2xl font-bold text-white tracking-tight">
+            {(kpis.tasksAutomated / 1000).toFixed(1)}K
+          </div>
           <div className="mt-2 flex items-center justify-between text-xs">
             <span className="inline-flex items-center space-x-1 font-semibold text-emerald-400">
               <TrendingUp className="h-3 w-3" />
-              <span>+9.1%</span>
+              <span>+{kpis.tasksAutomatedTrend}%</span>
             </span>
             <span className="text-slate-500 text-[11px]">vs last 30 days</span>
           </div>
@@ -279,14 +263,13 @@ export default function OverviewDashboard({
 
       {/* Primary Row: Responsive Period Revenue Bar Chart (2 cols) + Dynamic Real-Time Calendar (1 col) */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* Revenue Card with Clear Weekly/Monthly/Yearly Switching */}
         <div className="rounded-3xl border border-[#222733] bg-[#12151b] p-6 shadow-xl lg:col-span-2">
           <div className="flex flex-col justify-between sm:flex-row sm:items-center">
             <div>
               <span className="text-xs font-semibold text-slate-400">Sales Inflow & Revenue Trend</span>
               <div className="mt-1 flex items-baseline space-x-3">
                 <span className="text-3xl font-bold tracking-tight text-white">
-                  ₹{displayRevenue.toLocaleString()}
+                  ₹{Number(kpis.totalRevenue).toLocaleString()}
                 </span>
                 <span className="inline-flex items-center space-x-1 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-xs font-semibold text-emerald-400 border border-emerald-500/30">
                   <TrendingUp className="h-3 w-3" />
@@ -352,7 +335,7 @@ export default function OverviewDashboard({
                   radius={[6, 6, 0, 0]}
                   barSize={period === 'Weekly' ? 38 : period === 'Yearly' ? 48 : 28}
                 >
-                  {activeBarData.map((entry, index) => (
+                  {activeBarData.map((entry: any, index: number) => (
                     <Cell
                       key={`bar-${index}`}
                       fill={entry.active ? '#3b82f6' : '#222733'}
@@ -365,7 +348,7 @@ export default function OverviewDashboard({
           </div>
         </div>
 
-        {/* Dynamic Real-Time Calendar Widget (Right 1 column) */}
+        {/* Dynamic Real-Time Calendar Widget */}
         <div className="flex flex-col justify-between rounded-3xl border border-[#222733] bg-[#12151b] p-6 shadow-xl">
           <div className="flex items-center justify-between pb-3 border-b border-[#222733]">
             <button
@@ -434,7 +417,7 @@ export default function OverviewDashboard({
               <div>
                 <span className="text-[10px] text-slate-400">Today's Inflow</span>
                 <p className="text-base font-bold text-white">
-                  ₹{invoices.length > 0 ? (4000).toLocaleString() : (1434).toLocaleString()}
+                  ₹{Number(totalInvoicedRevenue > 0 ? 4000 : 1434).toLocaleString()}
                 </p>
               </div>
             </div>
@@ -450,7 +433,7 @@ export default function OverviewDashboard({
           <div className="flex items-center justify-between border-b border-[#222733] pb-3">
             <div>
               <span className="text-xs font-semibold text-slate-400">Workflow Performance</span>
-              <div className="mt-1 text-2xl font-bold text-white">78%</div>
+              <div className="mt-1 text-2xl font-bold text-white">{workflow.overallPct}%</div>
             </div>
             <div className="flex items-center space-x-3 text-xs">
               <span className="flex items-center space-x-1.5 text-slate-300">
@@ -470,56 +453,30 @@ export default function OverviewDashboard({
 
           {/* Segmented Progress Bar */}
           <div className="mt-4 flex h-4 w-full overflow-hidden rounded-full bg-[#181c24] border border-[#222733]">
-            <div className="h-full bg-orange-500 w-[60%]" title="Successful 60%" />
-            <div className="h-full bg-amber-400 w-[26%]" title="In Progress 26%" />
-            <div className="h-full bg-slate-700 w-[14%]" title="Failed 14%" />
+            <div className="h-full bg-orange-500" style={{ width: `${workflow.successfulPct}%` }} />
+            <div className="h-full bg-amber-400" style={{ width: `${workflow.inProgressPct}%` }} />
+            <div className="h-full bg-slate-700" style={{ width: `${workflow.failedPct}%` }} />
           </div>
 
-          {/* Detailed Workflow Checklists */}
+          {/* Detailed Workflow Checklists from MySQL */}
           <div className="mt-6 space-y-3">
-            <div className="flex items-center justify-between text-xs border-b border-[#1c212a] pb-2">
-              <div className="flex items-center space-x-2 text-slate-200">
-                <Bot className="h-4 w-4 text-orange-400" />
-                <span>Customer support & salesman order bot</span>
+            {(workflow.checklists || []).map((c: any, idx: number) => (
+              <div key={idx} className="flex items-center justify-between text-xs border-b border-[#1c212a] pb-2 last:border-b-0">
+                <div className="flex items-center space-x-2 text-slate-200">
+                  {idx === 0 && <Bot className="h-4 w-4 text-orange-400" />}
+                  {idx === 1 && <Layers className="h-4 w-4 text-amber-400" />}
+                  {idx === 2 && <CheckCircle2 className="h-4 w-4 text-blue-400" />}
+                  {idx === 3 && <Clock className="h-4 w-4 text-emerald-400" />}
+                  <span>{c.label}</span>
+                </div>
+                <div className="flex items-center space-x-3">
+                  <span className="font-semibold text-white">{c.pct}%</span>
+                  <span className={`font-semibold ${c.isPositive ? 'text-emerald-400' : 'text-rose-400'}`}>
+                    {c.change}
+                  </span>
+                </div>
               </div>
-              <div className="flex items-center space-x-3">
-                <span className="font-semibold text-white">97%</span>
-                <span className="font-semibold text-emerald-400">+2.1%</span>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between text-xs border-b border-[#1c212a] pb-2">
-              <div className="flex items-center space-x-2 text-slate-200">
-                <Layers className="h-4 w-4 text-amber-400" />
-                <span>Lead qualification & distributor onboarding</span>
-              </div>
-              <div className="flex items-center space-x-3">
-                <span className="font-semibold text-white">68%</span>
-                <span className="font-semibold text-rose-400">-3.4%</span>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between text-xs border-b border-[#1c212a] pb-2">
-              <div className="flex items-center space-x-2 text-slate-200">
-                <CheckCircle2 className="h-4 w-4 text-blue-400" />
-                <span>Order-to-GST Invoice automation</span>
-              </div>
-              <div className="flex items-center space-x-3">
-                <span className="font-semibold text-white">88%</span>
-                <span className="font-semibold text-emerald-400">+4.2%</span>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between text-xs">
-              <div className="flex items-center space-x-2 text-slate-200">
-                <Clock className="h-4 w-4 text-emerald-400" />
-                <span>Repeat order replenishment cycle</span>
-              </div>
-              <div className="flex items-center space-x-3">
-                <span className="font-semibold text-white">92%</span>
-                <span className="font-semibold text-emerald-400">+1.8%</span>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
 
@@ -528,7 +485,7 @@ export default function OverviewDashboard({
           <div className="flex items-center justify-between border-b border-[#222733] pb-3">
             <div>
               <span className="text-xs font-semibold text-slate-400">Revenue Breakdown</span>
-              <div className="mt-1 text-2xl font-bold text-white">₹12,480</div>
+              <div className="mt-1 text-2xl font-bold text-white">₹{Number(kpis.totalRevenue).toLocaleString()}</div>
             </div>
             <div className="flex items-center space-x-3 text-xs">
               <span className="flex items-center space-x-1.5 text-slate-300">
@@ -548,7 +505,7 @@ export default function OverviewDashboard({
 
           <div className="mt-4 h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={monthlyStackedData} margin={{ top: 10, right: 0, left: -25, bottom: 0 }}>
+              <BarChart data={monthlyStacked} margin={{ top: 10, right: 0, left: -25, bottom: 0 }}>
                 <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 10 }} />
                 <YAxis axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 10 }} />
                 <Tooltip
@@ -585,35 +542,17 @@ export default function OverviewDashboard({
           </div>
 
           <div className="mt-4 space-y-4">
-            <div>
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-white">Direct Field Sales</span>
-                <span className="text-slate-400">42% CTR</span>
+            {(channels || []).map((ch: any, idx: number) => (
+              <div key={idx}>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-semibold text-white">{ch.name}</span>
+                  <span className="text-slate-400">{ch.label}</span>
+                </div>
+                <div className="mt-1.5 h-2 w-full rounded-full bg-[#181c24] overflow-hidden">
+                  <div className="h-full bg-orange-500 rounded-full" style={{ width: `${ch.ctr}%` }} />
+                </div>
               </div>
-              <div className="mt-1.5 h-2 w-full rounded-full bg-[#181c24] overflow-hidden">
-                <div className="h-full bg-orange-500 rounded-full w-[42%]" />
-              </div>
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-white">Distributor Bulk Network</span>
-                <span className="text-slate-400">53% CTR</span>
-              </div>
-              <div className="mt-1.5 h-2 w-full rounded-full bg-[#181c24] overflow-hidden">
-                <div className="h-full bg-orange-500 rounded-full w-[53%]" />
-              </div>
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-white">Direct Retail Despatch</span>
-                <span className="text-slate-400">24% CTR</span>
-              </div>
-              <div className="mt-1.5 h-2 w-full rounded-full bg-[#181c24] overflow-hidden">
-                <div className="h-full bg-orange-500 rounded-full w-[24%]" />
-              </div>
-            </div>
+            ))}
           </div>
         </div>
 
@@ -642,7 +581,7 @@ export default function OverviewDashboard({
                   stroke="#ea580c"
                   strokeWidth="10"
                   strokeDasharray="251.2"
-                  strokeDashoffset="75"
+                  strokeDashoffset={251.2 - (251.2 * (gauge.achievedPct || 82)) / 100}
                   strokeLinecap="round"
                 />
               </svg>
@@ -650,10 +589,12 @@ export default function OverviewDashboard({
                 <span className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
                   Revenue Goal
                 </span>
-                <span className="text-xl font-bold text-white tracking-tight">₹82,400</span>
+                <span className="text-xl font-bold text-white tracking-tight">
+                  ₹{Number(gauge.goal || 82400).toLocaleString()}
+                </span>
               </div>
             </div>
-            <p className="mt-1 text-xs text-slate-400">Monthly revenue target 82% achieved.</p>
+            <p className="mt-1 text-xs text-slate-400">{gauge.statusText}</p>
           </div>
 
           <div className="flex justify-center space-x-1.5 pt-2">
@@ -674,45 +615,29 @@ export default function OverviewDashboard({
           </div>
 
           <div className="mt-4 space-y-4">
-            <div>
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-300">Murukku 200 g</span>
-                <span className="font-semibold text-white">42%</span>
+            {(categories || []).map((cat: any, idx: number) => (
+              <div key={idx}>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-slate-300">{cat.name}</span>
+                  <span className="font-semibold text-white">{cat.share}%</span>
+                </div>
+                <div className="mt-1.5 h-2 w-full rounded-full bg-[#181c24] overflow-hidden">
+                  <div
+                    className="h-full bg-orange-500 rounded-full"
+                    style={{ width: `${cat.share}%` }}
+                  />
+                </div>
               </div>
-              <div className="mt-1.5 h-2 w-full rounded-full bg-[#181c24] overflow-hidden">
-                <div className="h-full bg-orange-500 rounded-full w-[42%]" />
-              </div>
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-300">Madras Mixture 250 g</span>
-                <span className="font-semibold text-white">35%</span>
-              </div>
-              <div className="mt-1.5 h-2 w-full rounded-full bg-[#181c24] overflow-hidden">
-                <div className="h-full bg-orange-500 rounded-full w-[35%]" />
-              </div>
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-300">Ribbon Pakoda 200 g</span>
-                <span className="font-semibold text-white">23%</span>
-              </div>
-              <div className="mt-1.5 h-2 w-full rounded-full bg-[#181c24] overflow-hidden">
-                <div className="h-full bg-orange-500 rounded-full w-[23%]" />
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </div>
 
-      {/* Existing Operational Row: AI Assistant (Left) + Spending Donut Chart (Center) + Invoices (Right) */}
+      {/* Operational Row: AI Assistant + Dynamic Costing Donut + Invoices */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* 1. AI Assistant Card */}
         <AIAssistantWidget />
 
-        {/* 2. Spending & Cost Breakdown Donut Chart */}
+        {/* Spending Donut from MySQL */}
         <div className="flex flex-col justify-between rounded-3xl border border-[#222733] bg-[#12151b] p-6 shadow-xl">
           <div className="flex items-center justify-between border-b border-[#222733] pb-3">
             <h3 className="text-sm font-bold text-white">Factory Batch Costing Breakdown</h3>
@@ -725,7 +650,7 @@ export default function OverviewDashboard({
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
-                  data={spendingData}
+                  data={spending}
                   cx="50%"
                   cy="50%"
                   innerRadius={54}
@@ -733,7 +658,7 @@ export default function OverviewDashboard({
                   paddingAngle={4}
                   dataKey="value"
                 >
-                  {spendingData.map((entry, index) => (
+                  {(spending || []).map((entry: any, index: number) => (
                     <Cell key={`cell-${index}`} fill={entry.color} stroke="#12151b" strokeWidth={3} />
                   ))}
                 </Pie>
@@ -764,7 +689,7 @@ export default function OverviewDashboard({
           </div>
 
           <div className="grid grid-cols-2 gap-2 text-[11px] text-slate-300 border-t border-[#222733] pt-3">
-            {spendingData.map((s, idx) => (
+            {(spending || []).map((s: any, idx: number) => (
               <div key={idx} className="flex items-center space-x-2">
                 <div className="h-2 w-2 rounded-full" style={{ backgroundColor: s.color }} />
                 <span className="truncate">{s.name}</span>
@@ -777,7 +702,7 @@ export default function OverviewDashboard({
           </p>
         </div>
 
-        {/* 3. Invoices & Credit Risk Card */}
+        {/* Invoices from MySQL */}
         <div className="flex flex-col justify-between rounded-3xl border border-[#222733] bg-[#12151b] p-6 shadow-xl">
           <div>
             <div className="flex items-center justify-between border-b border-[#222733] pb-3">
@@ -802,8 +727,8 @@ export default function OverviewDashboard({
             </div>
 
             <div className="mt-3 space-y-2.5">
-              {invoices.length > 0 ? (
-                invoices.slice(0, 3).map((inv) => (
+              {recentInvoices && recentInvoices.length > 0 ? (
+                recentInvoices.slice(0, 3).map((inv: any) => (
                   <div
                     key={inv.id}
                     className="flex items-center justify-between rounded-xl border border-[#222733] bg-[#181c24] p-2.5 text-xs"
@@ -817,7 +742,7 @@ export default function OverviewDashboard({
                       </p>
                     </div>
                     <div className="text-right">
-                      <span className="font-bold text-white block">₹{inv.totalAmount.toFixed(2)}</span>
+                      <span className="font-bold text-white block">₹{Number(inv.totalAmount).toFixed(2)}</span>
                       <span
                         className={`text-[9px] font-bold ${
                           inv.status === 'PAID'
@@ -834,7 +759,7 @@ export default function OverviewDashboard({
                 ))
               ) : (
                 <div className="py-6 text-center text-xs text-slate-500">
-                  No invoices generated yet. Click "Run Benchmark Scenario" above to populate live data.
+                  No invoices generated yet. Click "Run Benchmark Scenario" to populate live data.
                 </div>
               )}
             </div>

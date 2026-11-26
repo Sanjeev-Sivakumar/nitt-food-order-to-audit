@@ -239,3 +239,29 @@ model AuditLog {
 
   user        User?    @relation(fields: [userId], references: [id])
 }
+
+model AnalyticsMetric {
+  id             String   @id @default(cuid())
+  metricKey      String   @unique
+  category       String   // KPI, WORKFLOW, CHANNEL, BREAKDOWN, REVENUE_SERIES
+  label          String
+  value          Float
+  secondaryValue Float?
+  unit           String?
+  trendPct       Float?
+  metadata       String?  @db.Text
+  updatedAt      DateTime @default(now())
+}
+
+model MLHistoricalRecord {
+  id           String   @id @default(cuid())
+  modelType    String   // DEMAND_FORECAST, CREDIT_RISK, STOCKOUT_VELOCITY, BATCH_VARIANCE, COST_SENSITIVITY
+  periodLabel  String   // e.g. "Day 1", "B-101", "2026-03"
+  primaryVal   Float
+  secondaryVal Float?
+  tertiaryVal  Float?
+  isAnomaly    Boolean  @default(false)
+  category     String?
+  metadata     String?  @db.Text
+  createdAt    DateTime @default(now())
+}
