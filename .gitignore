@@ -45,6 +45,7 @@ demo_video_gen/
 scripts/build_final_video.py
 scripts/generate_video_assets.py
 scripts/record_playwright_video.py
+scripts/produce_synced_demo.py
 scripts/generate_design_note_pdf.py
 Charts images/
 *.mp4
