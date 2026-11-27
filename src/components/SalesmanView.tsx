@@ -422,6 +422,7 @@ export default function SalesmanView({
           Select Retailer or Distributor:
         </label>
         <select
+          id="salesman-customer-select"
           value={selectedCustomerId}
           onChange={(e) => setSelectedCustomerId(e.target.value)}
           className="mt-2 w-full rounded-xl border border-[#dedad2] bg-[#fbf9f5] p-3 text-sm font-medium text-black focus:border-black focus:outline-none cursor-pointer"
@@ -482,14 +483,15 @@ export default function SalesmanView({
                         </button>
                         <input
                           type="number"
-                          value={qty}
+                          value={qty === 0 ? '' : qty}
+                          placeholder="0"
                           onChange={(e) =>
                             setQuantities({
                               ...quantities,
                               [p.id]: Math.max(0, parseInt(e.target.value) || 0),
                             })
                           }
-                          className="h-8 w-20 rounded-lg border border-[#dedad2] bg-white text-center text-sm font-semibold text-black focus:outline-none focus:border-black"
+                          className="salesman-qty-field h-8 w-20 rounded-lg border border-[#dedad2] bg-white text-center text-sm font-semibold text-black focus:outline-none focus:border-black"
                         />
                         <button
                           onClick={() => handleQtyChange(p.id, 10)}

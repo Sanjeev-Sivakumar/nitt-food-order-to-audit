@@ -36,7 +36,7 @@ export default function AdminView({
   // Payment recording state
   const [showPaymentModal, setShowPaymentModal] = useState<boolean>(false);
   const [paymentCustomerId, setPaymentCustomerId] = useState<string>(customers[0]?.id || '');
-  const [paymentAmount, setPaymentAmount] = useState<number>(4000);
+  const [paymentAmount, setPaymentAmount] = useState<string>('');
   const [paymentInvoiceId, setPaymentInvoiceId] = useState<string>('');
 
   // Dynamic Raw Material Purchase state
@@ -44,8 +44,8 @@ export default function AdminView({
   const [purchaseItemId, setPurchaseItemId] = useState<string>(
     items.find((i) => i.type === 'RAW')?.id || ''
   );
-  const [purchaseQty, setPurchaseQty] = useState<number | ''>('');
-  const [purchaseRate, setPurchaseRate] = useState<number | ''>('');
+  const [purchaseQty, setPurchaseQty] = useState<string>('');
+  const [purchaseRate, setPurchaseRate] = useState<string>('');
   const [purchaseSupplier, setPurchaseSupplier] = useState<string>('');
   const [purchaseRef, setPurchaseRef] = useState<string>('');
 
@@ -87,12 +87,8 @@ export default function AdminView({
       .catch(console.error);
 
     if (items.length > 0 && !purchaseItemId) {
-      const flour = items.find((i) => i.name.toLowerCase().includes('flour'));
-      if (flour) setPurchaseItemId(flour.id);
-      else {
-        const raw = items.find((i) => i.type === 'RAW');
-        if (raw) setPurchaseItemId(raw.id);
-      }
+      const raw = items.find((i) => i.type === 'RAW');
+      if (raw) setPurchaseItemId(raw.id);
     }
   }, [items]);
 
@@ -501,6 +497,7 @@ export default function AdminView({
               <div>
                 <label className="block text-xs font-semibold text-slate-700">Item to Purchase:</label>
                 <select
+                  id="admin-purchase-item-select"
                   value={purchaseItemId}
                   onChange={(e) => setPurchaseItemId(e.target.value)}
                   className="mt-1 w-full rounded-xl border border-[#dedad2] bg-[#faf8f5] p-2.5 text-sm text-black focus:outline-none focus:border-black"
@@ -522,7 +519,7 @@ export default function AdminView({
                     type="number"
                     value={purchaseQty}
                     placeholder="e.g. 60"
-                    onChange={(e) => setPurchaseQty(e.target.value === '' ? '' : parseFloat(e.target.value))}
+                    onChange={(e) => setPurchaseQty(e.target.value)}
                     className="mt-1 w-full rounded-xl border border-[#dedad2] bg-white p-2 text-sm font-semibold text-black focus:outline-none focus:border-black"
                   />
                 </div>
@@ -532,7 +529,7 @@ export default function AdminView({
                     type="number"
                     value={purchaseRate}
                     placeholder="e.g. 45"
-                    onChange={(e) => setPurchaseRate(e.target.value === '' ? '' : parseFloat(e.target.value))}
+                    onChange={(e) => setPurchaseRate(e.target.value)}
                     className="mt-1 w-full rounded-xl border border-[#dedad2] bg-white p-2 text-sm font-semibold text-emerald-700 focus:outline-none focus:border-black"
                   />
                 </div>
@@ -613,7 +610,8 @@ export default function AdminView({
                 <input
                   type="number"
                   value={paymentAmount}
-                  onChange={(e) => setPaymentAmount(parseFloat(e.target.value) || 0)}
+                  placeholder="e.g. 4000"
+                  onChange={(e) => setPaymentAmount(e.target.value)}
                   className="mt-1 w-full rounded-xl border border-[#dedad2] bg-white p-2 text-sm font-semibold text-emerald-700 focus:outline-none focus:border-black"
                 />
               </div>

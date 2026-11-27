@@ -42,10 +42,14 @@ next-env.d.ts
 
 # video assets and generation scripts
 demo_video_gen/
+perfect_demo_gen/
 scripts/build_final_video.py
 scripts/generate_video_assets.py
 scripts/record_playwright_video.py
 scripts/produce_synced_demo.py
+scripts/produce_perfect_synced_video.py
+scripts/record_scene_12.py
+scripts/fix_admin_inputs.py
 scripts/generate_design_note_pdf.py
 scripts/generate_design_note_docx.py
 Charts images/
