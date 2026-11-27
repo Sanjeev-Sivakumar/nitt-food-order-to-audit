@@ -3,6 +3,9 @@
 **Project:** Order-to-Audit System for a Small Food Manufacturer (Packaged South Indian Snacks)  
 **Candidate:** SANJEEV KUMAR S | **Repository:** Public Git Submission  
 
+**Live Production URL:** [https://nitt-food-order-to-audit-dfcp.vercel.app](https://nitt-food-order-to-audit-dfcp.vercel.app)  
+**Demo Video (Google Drive):** [https://drive.google.com/file/d/1qtFxwtSce86J42np8HfyJ78Dcb7T1hwJ/view?usp=sharing](https://drive.google.com/file/d/1qtFxwtSce86J42np8HfyJ78Dcb7T1hwJ/view?usp=sharing)  
+
 ---
 
 ## 1. Executive Summary & Stack Justification (Section 7)
@@ -183,4 +186,5 @@ The scenario outlined in Section 5 of the problem statement was tested and verif
    - **Local File:** [Order_to_Audit_NITT_Full_Demo.mp4](file:///d:/Projects/NITT/Order_to_Audit_NITT_Full_Demo.mp4) (Duration: **5.16 minutes / 309.46s**, File Size: **41.39 MB**)
    - **Narration:** British Ryan (`en-GB-RyanNeural`) walking through the Factory Admin desk first, all 5 Machine Learning models, and concluding with the Field Salesman Mobile Portal, with 100% audio-visual synchronization, dynamic typing, and compact YouTube-style closed captions.
    - **Video Link (Google Drive):** [Watch Demo Video on Google Drive](https://drive.google.com/file/d/1qtFxwtSce86J42np8HfyJ78Dcb7T1hwJ/view?usp=sharing) (`https://drive.google.com/file/d/1qtFxwtSce86J42np8HfyJ78Dcb7T1hwJ/view?usp=sharing`)
-5. **Live Run Command:** Run `npm run build && npm run start` to test all 5 roles locally on `http://localhost:3000` using the 1-click reviewer instant login.
+5. **Live Deployed Web Application:** [https://nitt-food-order-to-audit-dfcp.vercel.app](https://nitt-food-order-to-audit-dfcp.vercel.app) (Evaluators can test all 5 roles instantly with 1-click login in any browser, zero local setup required).
+6. **Local Run Command:** Run `npm run build && npm run start` to test all 5 roles locally on `http://localhost:3000` using the 1-click reviewer instant login.
