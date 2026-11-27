@@ -47,6 +47,7 @@ scripts/generate_video_assets.py
 scripts/record_playwright_video.py
 scripts/produce_synced_demo.py
 scripts/generate_design_note_pdf.py
+scripts/generate_design_note_docx.py
 Charts images/
 *.mp4
 *.webm
