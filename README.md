@@ -180,7 +180,7 @@ The scenario outlined in Section 5 of the problem statement was tested and verif
 2. **README.md:** This document covering setup, stack justification, feature tiers, benchmark results, assumptions, and known gaps.
 3. **Design Note:** See [DESIGN_NOTE.md](file:///d:/Projects/NITT/DESIGN_NOTE.md) for Mermaid AI architectural flowcharts, entity-relationship diagrams, stock ledger derivation formulas, and batch costing math.
 4. **Demo Video (1080p Full HD with Ryan Voice & Subtitles):**
-   - **Local File:** [Order_to_Audit_NITT_Full_Demo.mp4](file:///d:/Projects/NITT/Order_to_Audit_NITT_Full_Demo.mp4) (Duration: **5.60 minutes / 335.90s**, File Size: **28.52 MB**)
+   - **Local File:** [Order_to_Audit_NITT_Full_Demo.mp4](file:///d:/Projects/NITT/Order_to_Audit_NITT_Full_Demo.mp4) (Duration: **5.16 minutes / 309.46s**, File Size: **41.39 MB**)
    - **Narration:** British Ryan (`en-GB-RyanNeural`) walking through the Factory Admin desk first, all 5 Machine Learning models, and concluding with the Field Salesman Mobile Portal, with 100% audio-visual synchronization, dynamic typing, and compact YouTube-style closed captions.
-   - **Video Link:** `[Upload Order_to_Audit_NITT_Full_Demo.mp4 to Google Drive / YouTube Unlisted and insert link here]`
+   - **Video Link (Google Drive):** [Watch Demo Video on Google Drive](https://drive.google.com/file/d/1qtFxwtSce86J42np8HfyJ78Dcb7T1hwJ/view?usp=sharing) (`https://drive.google.com/file/d/1qtFxwtSce86J42np8HfyJ78Dcb7T1hwJ/view?usp=sharing`)
 5. **Live Run Command:** Run `npm run build && npm run start` to test all 5 roles locally on `http://localhost:3000` using the 1-click reviewer instant login.
