@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
 import { SalesService } from '@/lib/sales-service';
 
+export const dynamic = 'force-dynamic';
+
+
 export async function GET(
   req: Request,
   { params }: { params: { id: string } }

@@ -3,6 +3,9 @@ import prisma from '@/lib/prisma';
 import { ReportsService } from '@/lib/reports-service';
 import { TallyService } from '@/lib/tally-service';
 
+export const dynamic = 'force-dynamic';
+
+
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const type = searchParams.get('type') || 'all';

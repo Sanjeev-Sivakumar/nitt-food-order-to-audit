@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { ProductionService } from '@/lib/production-service';
 
+export const dynamic = 'force-dynamic';
+
+
 export async function GET() {
   try {
     const runs = await prisma.productionRun.findMany({

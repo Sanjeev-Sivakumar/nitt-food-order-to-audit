@@ -3,6 +3,9 @@ import prisma from '@/lib/prisma';
 import { LedgerService } from '@/lib/ledger-service';
 import { roundMoney, roundQty } from '@/lib/decimal';
 
+export const dynamic = 'force-dynamic';
+
+
 export async function POST(req: Request) {
   try {
     const { itemId, quantity, unitRate, supplierName, invoiceRef, notes } = await req.json();

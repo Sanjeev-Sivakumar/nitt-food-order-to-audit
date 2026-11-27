@@ -5,6 +5,9 @@ import { LedgerService } from '@/lib/ledger-service';
 import { ProductionService } from '@/lib/production-service';
 import { SalesService } from '@/lib/sales-service';
 
+export const dynamic = 'force-dynamic';
+
+
 export async function POST() {
   try {
     // 0. Seed
