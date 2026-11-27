@@ -44,10 +44,10 @@ export default function AdminView({
   const [purchaseItemId, setPurchaseItemId] = useState<string>(
     items.find((i) => i.type === 'RAW')?.id || ''
   );
-  const [purchaseQty, setPurchaseQty] = useState<number>(60);
-  const [purchaseRate, setPurchaseRate] = useState<number>(45);
-  const [purchaseSupplier, setPurchaseSupplier] = useState<string>('Standard Flour Mills, Trichy');
-  const [purchaseRef, setPurchaseRef] = useState<string>('PO-2026-001');
+  const [purchaseQty, setPurchaseQty] = useState<number | ''>('');
+  const [purchaseRate, setPurchaseRate] = useState<number | ''>('');
+  const [purchaseSupplier, setPurchaseSupplier] = useState<string>('');
+  const [purchaseRef, setPurchaseRef] = useState<string>('');
 
   const lowStockItems = items.filter(
     (it) => (it.type === 'RAW' || it.type === 'PACKAGING') && it.currentStock <= (it.reorderLevel || 20)
@@ -87,8 +87,12 @@ export default function AdminView({
       .catch(console.error);
 
     if (items.length > 0 && !purchaseItemId) {
-      const raw = items.find((i) => i.type === 'RAW');
-      if (raw) setPurchaseItemId(raw.id);
+      const flour = items.find((i) => i.name.toLowerCase().includes('flour'));
+      if (flour) setPurchaseItemId(flour.id);
+      else {
+        const raw = items.find((i) => i.type === 'RAW');
+        if (raw) setPurchaseItemId(raw.id);
+      }
     }
   }, [items]);
 
@@ -517,7 +521,8 @@ export default function AdminView({
                   <input
                     type="number"
                     value={purchaseQty}
-                    onChange={(e) => setPurchaseQty(parseFloat(e.target.value) || 0)}
+                    placeholder="e.g. 60"
+                    onChange={(e) => setPurchaseQty(e.target.value === '' ? '' : parseFloat(e.target.value))}
                     className="mt-1 w-full rounded-xl border border-[#dedad2] bg-white p-2 text-sm font-semibold text-black focus:outline-none focus:border-black"
                   />
                 </div>
@@ -526,7 +531,8 @@ export default function AdminView({
                   <input
                     type="number"
                     value={purchaseRate}
-                    onChange={(e) => setPurchaseRate(parseFloat(e.target.value) || 0)}
+                    placeholder="e.g. 45"
+                    onChange={(e) => setPurchaseRate(e.target.value === '' ? '' : parseFloat(e.target.value))}
                     className="mt-1 w-full rounded-xl border border-[#dedad2] bg-white p-2 text-sm font-semibold text-emerald-700 focus:outline-none focus:border-black"
                   />
                 </div>
@@ -537,6 +543,7 @@ export default function AdminView({
                 <input
                   type="text"
                   value={purchaseSupplier}
+                  placeholder="e.g. Standard Flour Mills, Trichy"
                   onChange={(e) => setPurchaseSupplier(e.target.value)}
                   className="mt-1 w-full rounded-xl border border-[#dedad2] bg-white p-2 text-sm text-black focus:outline-none focus:border-black"
                 />
@@ -547,6 +554,7 @@ export default function AdminView({
                 <input
                   type="text"
                   value={purchaseRef}
+                  placeholder="e.g. PO-2026-088"
                   onChange={(e) => setPurchaseRef(e.target.value)}
                   className="mt-1 w-full rounded-xl border border-[#dedad2] bg-white p-2 text-sm text-black font-mono focus:outline-none focus:border-black"
                 />
