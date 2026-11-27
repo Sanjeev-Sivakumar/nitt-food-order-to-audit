@@ -123,8 +123,9 @@ export class ProductionService {
     const runNumber = `RUN-${String(runCount + 1).padStart(4, '0')}`;
     const batchNumber = `BATCH-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}-${String(runCount + 1).padStart(3, '0')}`;
 
-    // Execute atomic transaction
-    return await prisma.$transaction(async (tx) => {
+    // Execute atomic transaction with extended timeout for cloud databases
+    return await prisma.$transaction(
+      async (tx) => {
       // 1. Create Production Run record
       const productionRun = await tx.productionRun.create({
         data: {
@@ -237,6 +238,6 @@ export class ProductionService {
         costPerPacket,
         totalRunCost: roundMoney(totalRunCost.toNumber()),
       };
-    });
+    }, { timeout: 30000, maxWait: 15000 });
   }
 }

@@ -188,7 +188,7 @@ export class SalesService {
       });
 
       return invoice;
-    });
+    }, { timeout: 30000, maxWait: 15000 });
   }
 
   /**
@@ -232,7 +232,7 @@ export class SalesService {
         invoiceNumber: invoice.invoiceNumber,
         dispatchedItems: invoice.items.length,
       };
-    });
+    }, { timeout: 30000, maxWait: 15000 });
   }
 
   /**
